@@ -1,0 +1,19 @@
+# Datos persistentes locales (DB y cola) — NO commitear
+/data/
+# Respaldos SQL
+/backups/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Node / Next
+node_modules/
+.next/
+out/
+
+# Env
+.env

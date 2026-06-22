@@ -1,0 +1,14 @@
+{
+  "jobs": [
+    {
+      "id": 1001,
+      "title": "Enterprise Account Executive - West",
+      "absolute_url": "https://boards.greenhouse.io/anthropic/jobs/1001",
+      "location": {
+        "name": "San Francisco, CA"
+      },
+      "updated_at": "2026-06-20T10:00:00Z",
+      "content": "<h2>About Us</h2><p>Anthropic is an AI safety and research company.</p>"
+    }
+  ]
+}

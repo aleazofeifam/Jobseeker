@@ -1,0 +1,74 @@
+{
+  "greenhouse": [
+    {
+      "source": "greenhouse",
+      "source_job_id": "gh-001",
+      "title": "Enterprise Account Executive",
+      "company": "Datadog",
+      "location_raw": "Remote, US",
+      "description": "Enterprise sales role for our observability platform. This is a remote US only position. No visa sponsorship available.",
+      "source_url": "https://boards.greenhouse.io/datadog/jobs/1",
+      "apply_url": "https://boards.greenhouse.io/datadog/jobs/1"
+    },
+    {
+      "source": "greenhouse",
+      "source_job_id": "gh-002",
+      "title": "Solutions Architect, Cloud",
+      "company": "HashiCorp",
+      "location_raw": "London, United Kingdom",
+      "description": "Solutions architect for cloud infrastructure. EU work authorization required.",
+      "source_url": "https://boards.greenhouse.io/hashicorp/jobs/2",
+      "apply_url": "https://boards.greenhouse.io/hashicorp/jobs/2"
+    },
+    {
+      "source": "greenhouse",
+      "source_job_id": "gh-003",
+      "title": "Sales Engineer, AI",
+      "company": "Anthropic",
+      "location_raw": "Remote, Worldwide",
+      "description": "Work from anywhere. Visa sponsorship available for the right candidate. AI sales engineering.",
+      "source_url": "https://boards.greenhouse.io/anthropic/jobs/3",
+      "apply_url": "https://boards.greenhouse.io/anthropic/jobs/3"
+    }
+  ],
+  "remotive": [
+    {
+      "source": "remotive",
+      "source_job_id": "rm-001",
+      "title": "Solutions Architect",
+      "company": "CloudCo",
+      "location_raw": "Worldwide",
+      "description": "Worldwide remote solutions architect for cloud SaaS. Work from anywhere.",
+      "source_url": "https://remotive.com/remote-jobs/1",
+      "apply_url": "https://remotive.com/remote-jobs/1",
+      "remote_type": "remote"
+    },
+    {
+      "source": "remotive",
+      "source_job_id": "rm-002",
+      "title": "Account Executive",
+      "company": "Anthropic",
+      "location_raw": "Worldwide",
+      "description": "Remote account executive selling AI products globally. Work from anywhere.",
+      "source_url": "https://remotive.com/remote-jobs/2",
+      "apply_url": "https://remotive.com/remote-jobs/2",
+      "remote_type": "remote"
+    }
+  ],
+  "arbeitnow": [
+    {
+      "source": "arbeitnow",
+      "source_job_id": "an-001",
+      "title": "Sales Engineer",
+      "company": "BerlinTech",
+      "location_raw": "Berlin, Germany",
+      "description": "Sales engineer role in Berlin. EU work authorization required. Relocation assistance offered.",
+      "source_url": "https://arbeitnow.com/jobs/1",
+      "apply_url": "https://arbeitnow.com/jobs/1",
+      "remote_type": "hybrid"
+    }
+  ],
+  "lever": [],
+  "ashby": [],
+  "jobspy": []
+}

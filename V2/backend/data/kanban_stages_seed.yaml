@@ -1,0 +1,40 @@
+- position: 0
+  slug: "saved"
+  name: "Saved"
+  is_terminal: false
+- position: 1
+  slug: "interested"
+  name: "Interested"
+  is_terminal: false
+- position: 2
+  slug: "applied"
+  name: "Applied"
+  is_terminal: false
+- position: 3
+  slug: "recruiter_contacted"
+  name: "Recruiter Contacted"
+  is_terminal: false
+- position: 4
+  slug: "interviewing"
+  name: "Interviewing"
+  is_terminal: false
+- position: 5
+  slug: "assessment"
+  name: "Take-home / Assessment"
+  is_terminal: false
+- position: 6
+  slug: "offer"
+  name: "Offer"
+  is_terminal: false
+- position: 7
+  slug: "rejected"
+  name: "Rejected"
+  is_terminal: true
+- position: 8
+  slug: "not_relevant"
+  name: "Not Relevant"
+  is_terminal: true
+- position: 9
+  slug: "archived"
+  name: "Archived"
+  is_terminal: true

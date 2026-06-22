@@ -1,0 +1,589 @@
+# target_companies_real_2026_06.yaml
+# Purpose: seed list for a local-first job-search CRM focused on USA/Europe roles in SaaS, AI, data, cloud, security, devtools, fintech and B2B software.
+# Generated from live web research on 2026-06-21. This is not mock data.
+# Important: ATS slugs and public boards can change. Your app should still validate every source at runtime before crawling.
+
+metadata:
+  schema_version: "1.0"
+  generated_at: "2026-06-21"
+  target_markets:
+    - USA
+    - Europe
+    - Remote Global
+  user_context:
+    searching_from_outside_usa_and_eu: true
+    eligibility_is_priority: true
+  primary_role_families:
+    - enterprise_account_executive
+    - strategic_account_executive
+    - account_executive
+    - sales_engineer
+    - solutions_engineer
+    - solutions_architect
+    - solutions_consultant
+    - partner_sales
+    - applied_ai_architect
+    - customer_success
+    - forward_deployed_engineer
+  primary_industries:
+    - AI
+    - data
+    - cloud
+    - developer_tools
+    - cybersecurity
+    - fintech
+    - infrastructure
+    - enterprise_saas
+  connector_priority:
+    - greenhouse
+    - lever
+    - ashby
+    - official_careers_page
+  api_templates:
+    greenhouse: "https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true"
+    lever_global: "https://api.lever.co/v0/postings/{slug}?mode=json"
+    lever_eu: "https://api.eu.lever.co/v0/postings/{slug}?mode=json"
+    ashby: "https://api.ashbyhq.com/posting-api/job-board/{slug}?includeCompensation=true"
+  validation_policy:
+    enabled_by_default_only_if:
+      - board_or_official_careers_page_was_observed_live
+      - company_matches_role_or_industry_focus
+    runtime_validation_required: true
+    runtime_validation_rules:
+      - HTTP 200 or successful redirect from job_board_url/careers_url
+      - if ATS API is configured, response must contain jobs array/list or a valid empty result
+      - disable connector for company after repeated 404/403/timeouts
+      - keep company record but mark source_status as stale if validation fails
+    notes:
+      - Some Ashby boards are JavaScript-rendered in the browser but expose a public posting API by slug.
+      - Some Greenhouse boards redirect to company-hosted careers pages; keep the slug but verify the API endpoint at runtime.
+      - Some official careers pages use Workday/custom systems; keep them as target companies but do not run ATS connectors unless a supported ATS is detected.
+
+companies:
+  - name: Anthropic
+    ats_provider: greenhouse
+    slug: anthropic
+    job_board_url: "https://job-boards.greenhouse.io/anthropic"
+    api_url: "https://boards-api.greenhouse.io/v1/boards/anthropic/jobs?content=true"
+    validation_status: live_board_observed
+    observed_at: "2026-06-21"
+    observed_signal: "373 open roles; multiple Applied AI, Sales, Solutions, EMEA and visa-sponsorship signals observed."
+    source_evidence_url: "https://job-boards.greenhouse.io/anthropic"
+    priority: high
+    expansion_signal: high
+    geo_focus: [USA, UK, Ireland, Germany, France, Switzerland, Belgium, Remote_US]
+    categories: [AI, enterprise_saas, developer_platform]
+    role_fit: [applied_ai_architect, solutions_architect, account_executive, partner_sales, enterprise_sales]
+    eligibility_notes: "Strong company to parse for visa_sponsorship and remote_scope; job postings explicitly mention visa sponsorship on some roles."
+
+  - name: OpenAI
+    ats_provider: ashby
+    slug: openai
+    job_board_url: "https://jobs.ashbyhq.com/openai"
+    api_url: "https://api.ashbyhq.com/posting-api/job-board/openai?includeCompensation=true"
+    validation_status: live_ashby_board_observed_js_required
+    observed_at: "2026-06-21"
+    observed_signal: "Official Ashby job board responded; Reuters reported workforce expansion toward 8,000 by end-2026."
+    source_evidence_url: "https://jobs.ashbyhq.com/openai"
+    priority: high
+    expansion_signal: high
+    geo_focus: [USA, UK, Europe, Remote_US]
+    categories: [AI, enterprise_saas, developer_platform]
+    role_fit: [account_executive, solutions_architect, technical_account_manager, applied_ai]
+    eligibility_notes: "Must infer remote_scope and sponsorship per posting."
+
+  - name: Mistral AI
+    ats_provider: lever
+    slug: mistral
+    job_board_url: "https://jobs.lever.co/mistral"
+    api_url: "https://api.lever.co/v0/postings/mistral?mode=json"
+    validation_status: live_lever_board_observed
+    observed_at: "2026-06-21"
+    observed_signal: "Live Lever board with Account Executive, Enterprise, DACH, UK, France, USA, AI Deployment Strategist and Applied AI roles."
+    source_evidence_url: "https://jobs.lever.co/mistral"
+    priority: high
+    expansion_signal: high
+    geo_focus: [France, UK, Germany, Netherlands, Spain, Switzerland, Poland, USA, Canada]
+    categories: [AI, enterprise_saas, developer_platform]
+    role_fit: [account_executive, enterprise_sales, partner_sales, applied_ai_engineer, deployment_strategist]
+    eligibility_notes: "Official careers page mentions relocation support and visa sponsorship support."
+
+  - name: Stripe
+    ats_provider: greenhouse
+    slug: stripe
+    job_board_url: "https://job-boards.greenhouse.io/stripe"
+    api_url: "https://boards-api.greenhouse.io/v1/boards/stripe/jobs?content=true"
+    validation_status: live_board_redirect_observed
+    observed_at: "2026-06-21"
+    observed_signal: "Live careers listing with many Account Executive roles across USA, UK, Ireland, Germany, France, Spain, Poland, Sweden and remote country-specific locations."
+    source_evidence_url: "https://stripe.com/jobs/search"
+    priority: high
+    expansion_signal: high
+    geo_focus: [USA, UK, Ireland, Germany, France, Spain, Poland, Sweden]
+    categories: [fintech, payments, enterprise_saas]
+    role_fit: [account_executive, enterprise_sales, startup_sales, platform_sales]
+    eligibility_notes: "Good source for country-specific remote_scope parsing; many roles are remote within a specific country."
+
+  - name: Databricks
+    ats_provider: official_careers_page
+    slug: null
+    job_board_url: "https://www.databricks.com/company/careers/open-positions"
+    api_url: null
+    validation_status: official_careers_page_observed
+    observed_at: "2026-06-21"
+    observed_signal: "Official current job openings page observed; Reuters/IBD reported major valuation and expansion context."
+    source_evidence_url: "https://www.databricks.com/company/careers/open-positions"
+    priority: high
+    expansion_signal: high
+    geo_focus: [USA, UK, Ireland, Germany, Netherlands, France, Spain, Remote_US]
+    categories: [data, AI, cloud, enterprise_saas]
+    role_fit: [enterprise_account_executive, strategic_account_executive, solutions_architect, sales_engineer, partner_sales]
+    eligibility_notes: "Use official page/career search first; detect ATS at runtime before enabling ATS connector."
+
+  - name: Glean
+    ats_provider: greenhouse
+    slug: gleanwork
+    job_board_url: "https://job-boards.greenhouse.io/gleanwork"
+    api_url: "https://boards-api.greenhouse.io/v1/boards/gleanwork/jobs?content=true"
+    validation_status: live_board_observed
+    observed_at: "2026-06-21"
+    observed_signal: "161 open roles observed; includes AI Outcomes, AI Success and Solutions Architect roles in USA, London, Sweden, India, ANZ and LATAM."
+    source_evidence_url: "https://job-boards.greenhouse.io/gleanwork"
+    priority: high
+    expansion_signal: high
+    geo_focus: [USA, UK, Sweden, India, Australia, Brazil, Remote_US]
+    categories: [AI, enterprise_search, enterprise_saas]
+    role_fit: [solutions_architect, customer_success, enterprise_sales, ai_success_manager]
+    eligibility_notes: "Remote roles often appear as Remote-US; parse remote_scope carefully."
+
+  - name: Scale AI
+    ats_provider: greenhouse
+    slug: scaleai
+    job_board_url: "https://job-boards.greenhouse.io/scaleai"
+    api_url: "https://boards-api.greenhouse.io/v1/boards/scaleai/jobs?content=true"
+    validation_status: live_board_observed
+    observed_at: "2026-06-21"
+    observed_signal: "176 open roles observed; includes Enterprise, Enterprise Sales and AI Deployment Strategist roles in USA, UK, Germany, Hungary and LATAM."
+    source_evidence_url: "https://job-boards.greenhouse.io/scaleai"
+    priority: high
+    expansion_signal: high
+    geo_focus: [USA, UK, Germany, Hungary, Mexico, Argentina, Uruguay]
+    categories: [AI, data, enterprise_saas]
+    role_fit: [enterprise_account_executive, deployment_strategist, solutions_engineer, forward_deployed_engineer]
+    eligibility_notes: "Good source for non-US technical/enterprise roles; sponsorship must be parsed per posting."
+
+  - name: Grafana Labs
+    ats_provider: greenhouse
+    slug: grafanalabs
+    job_board_url: "https://job-boards.greenhouse.io/grafanalabs"
+    api_url: "https://boards-api.greenhouse.io/v1/boards/grafanalabs/jobs?content=true"
+    validation_status: live_board_observed
+    observed_at: "2026-06-21"
+    observed_signal: "99 open roles observed; multiple remote Sales, Solutions Architect, Solutions Engineer roles across USA and Europe."
+    source_evidence_url: "https://job-boards.greenhouse.io/grafanalabs"
+    priority: high
+    expansion_signal: medium
+    geo_focus: [USA, UK, Netherlands, Spain, Germany, Ireland, Sweden, Canada]
+    categories: [observability, cloud, developer_tools, enterprise_saas]
+    role_fit: [enterprise_account_executive, solutions_engineer, solutions_architect, sales_development]
+    eligibility_notes: "Excellent for country-specific remote parsing in Europe."
+
+  - name: Wiz
+    ats_provider: greenhouse
+    slug: wizinc
+    job_board_url: "https://job-boards.greenhouse.io/wizinc"
+    api_url: "https://boards-api.greenhouse.io/v1/boards/wizinc/jobs?content=true"
+    validation_status: live_board_redirect_observed
+    observed_at: "2026-06-21"
+    observed_signal: "Official careers page observed; global offices include New York, Tel Aviv, London, Paris, Amsterdam, Tokyo and Sydney."
+    source_evidence_url: "https://www.wiz.io/careers"
+    priority: high
+    expansion_signal: high
+    geo_focus: [USA, UK, France, Netherlands, Israel, Japan, Australia]
+    categories: [cybersecurity, cloud_security, enterprise_saas]
+    role_fit: [account_executive, solutions_engineer, partner_sales, customer_success]
+    eligibility_notes: "Parse hybrid/remote and country eligibility per posting."
+
+  - name: Cloudflare
+    ats_provider: greenhouse
+    slug: cloudflare
+    job_board_url: "https://job-boards.greenhouse.io/cloudflare"
+    api_url: "https://boards-api.greenhouse.io/v1/boards/cloudflare/jobs?content=true"
+    validation_status: live_board_redirect_observed
+    observed_at: "2026-06-21"
+    observed_signal: "Official careers/jobs page observed via Greenhouse redirect."
+    source_evidence_url: "https://www.cloudflare.com/careers/jobs/"
+    priority: high
+    expansion_signal: medium
+    geo_focus: [USA, UK, Germany, France, Portugal, Netherlands, Remote]
+    categories: [cloud, security, networking, developer_tools]
+    role_fit: [account_executive, solutions_engineer, customer_success, partner_sales]
+    eligibility_notes: "Large global employer; eligibility must be parsed per country."
+
+  - name: Datadog
+    ats_provider: greenhouse
+    slug: datadog
+    job_board_url: "https://job-boards.greenhouse.io/datadog"
+    api_url: "https://boards-api.greenhouse.io/v1/boards/datadog/jobs?content=true"
+    validation_status: live_board_redirect_observed
+    observed_at: "2026-06-21"
+    observed_signal: "Official Datadog careers page observed via Greenhouse redirect."
+    source_evidence_url: "https://careers.datadoghq.com/"
+    priority: high
+    expansion_signal: medium
+    geo_focus: [USA, UK, Ireland, France, Germany, Spain, Netherlands]
+    categories: [observability, cloud, developer_tools, enterprise_saas]
+    role_fit: [account_executive, sales_engineer, solutions_engineer, customer_success]
+    eligibility_notes: "Strong fit for cloud/observability sales; validate offices and sponsorship per posting."
+
+  - name: Figma
+    ats_provider: greenhouse
+    slug: figma
+    job_board_url: "https://job-boards.greenhouse.io/figma"
+    api_url: "https://boards-api.greenhouse.io/v1/boards/figma/jobs?content=true"
+    validation_status: live_board_redirect_observed
+    observed_at: "2026-06-21"
+    observed_signal: "Official Figma careers page observed via Greenhouse redirect."
+    source_evidence_url: "https://www.figma.com/careers/"
+    priority: medium
+    expansion_signal: medium
+    geo_focus: [USA, UK, Europe, Remote]
+    categories: [design_platform, enterprise_saas, collaboration]
+    role_fit: [account_executive, solutions_consultant, customer_success, partner_sales]
+    eligibility_notes: "Good enterprise SaaS target; verify role availability at runtime."
+
+  - name: Cockroach Labs
+    ats_provider: greenhouse
+    slug: cockroachlabs
+    job_board_url: "https://job-boards.greenhouse.io/cockroachlabs"
+    api_url: "https://boards-api.greenhouse.io/v1/boards/cockroachlabs/jobs?content=true"
+    validation_status: live_board_redirect_observed
+    observed_at: "2026-06-21"
+    observed_signal: "Official open positions page observed via Greenhouse redirect."
+    source_evidence_url: "https://www.cockroachlabs.com/careers/open-positions/"
+    priority: medium
+    expansion_signal: medium
+    geo_focus: [USA, UK, Europe, Remote]
+    categories: [database, cloud, data, infrastructure]
+    role_fit: [enterprise_account_executive, solutions_engineer, customer_success]
+    eligibility_notes: "Database infrastructure company; validate current GTM openings at runtime."
+
+  - name: Mercury
+    ats_provider: greenhouse
+    slug: mercury
+    job_board_url: "https://job-boards.greenhouse.io/mercury"
+    api_url: "https://boards-api.greenhouse.io/v1/boards/mercury/jobs?content=true"
+    validation_status: live_board_observed
+    observed_at: "2026-06-21"
+    observed_signal: "53 open roles observed; remote within US/Canada signals visible."
+    source_evidence_url: "https://job-boards.greenhouse.io/mercury"
+    priority: medium
+    expansion_signal: medium
+    geo_focus: [USA, Canada, Remote_US, Remote_Canada]
+    categories: [fintech, banking, enterprise_saas]
+    role_fit: [product_marketing, growth, account_management, customer_success]
+    eligibility_notes: "Likely less useful for outside USA/Canada unless sponsorship appears in posting."
+
+  - name: Brex
+    ats_provider: greenhouse
+    slug: brex
+    job_board_url: "https://job-boards.greenhouse.io/brex"
+    api_url: "https://boards-api.greenhouse.io/v1/boards/brex/jobs?content=true"
+    validation_status: live_board_redirect_observed
+    observed_at: "2026-06-21"
+    observed_signal: "Official careers page observed; open roles and eligible work locations include US, Canada and Brazil."
+    source_evidence_url: "https://www.brex.com/careers"
+    priority: medium
+    expansion_signal: medium
+    geo_focus: [USA, Canada, Brazil]
+    categories: [fintech, enterprise_saas]
+    role_fit: [account_executive, customer_success, business_development]
+    eligibility_notes: "Brazil signal may be useful for remote-from-LATAM; verify per posting."
+
+  - name: Anduril
+    ats_provider: greenhouse
+    slug: andurilindustries
+    job_board_url: "https://job-boards.greenhouse.io/andurilindustries"
+    api_url: "https://boards-api.greenhouse.io/v1/boards/andurilindustries/jobs?content=true"
+    validation_status: live_board_redirect_observed_js_required
+    observed_at: "2026-06-21"
+    observed_signal: "Official open roles page observed via Greenhouse redirect; JavaScript required."
+    source_evidence_url: "https://www.anduril.com/open-roles"
+    priority: medium
+    expansion_signal: high
+    geo_focus: [USA, UK, Australia, Europe]
+    categories: [defense_tech, AI, robotics, autonomy]
+    role_fit: [solutions_engineer, business_development, technical_program_manager]
+    eligibility_notes: "Defense roles may have citizenship/export-control constraints; eligibility filter is critical."
+
+  - name: Snowflake
+    ats_provider: official_careers_page
+    slug: null
+    job_board_url: "https://careers.snowflake.com/us/en/search-results"
+    api_url: null
+    validation_status: official_careers_page_observed
+    observed_at: "2026-06-21"
+    observed_signal: "Official Snowflake careers search page observed."
+    source_evidence_url: "https://careers.snowflake.com/us/en/search-results"
+    priority: high
+    expansion_signal: medium
+    geo_focus: [USA, UK, Germany, France, Netherlands, Spain, Ireland]
+    categories: [data, cloud, AI, enterprise_saas]
+    role_fit: [enterprise_account_executive, solutions_architect, sales_engineer, partner_sales]
+    eligibility_notes: "Use official page; detect ATS/custom API at runtime."
+
+  - name: Snyk
+    ats_provider: official_careers_page
+    slug: null
+    job_board_url: "https://snyk.io/careers/"
+    api_url: null
+    validation_status: official_careers_page_observed
+    observed_at: "2026-06-21"
+    observed_signal: "Official careers page observed; company states global team over 1000 employees and is hiring across teams globally."
+    source_evidence_url: "https://snyk.io/careers/"
+    priority: medium
+    expansion_signal: medium
+    geo_focus: [USA, UK, Israel, Germany, Remote]
+    categories: [cybersecurity, developer_tools, AI_security]
+    role_fit: [account_executive, solutions_engineer, customer_success, partner_sales]
+    eligibility_notes: "Parse open roles via official jobs link; ATS not assigned in this seed."
+
+  - name: Cursor
+    ats_provider: ashby
+    slug: cursor
+    job_board_url: "https://jobs.ashbyhq.com/cursor"
+    api_url: "https://api.ashbyhq.com/posting-api/job-board/cursor?includeCompensation=true"
+    validation_status: live_ashby_board_observed_js_required
+    observed_at: "2026-06-21"
+    observed_signal: "Ashby board responded."
+    source_evidence_url: "https://jobs.ashbyhq.com/cursor"
+    priority: high
+    expansion_signal: high
+    geo_focus: [USA, Remote]
+    categories: [AI, developer_tools, coding_assistant]
+    role_fit: [enterprise_sales, solutions_engineer, customer_success, developer_relations]
+    eligibility_notes: "Validate actual jobs via Ashby API; remote/sponsorship unknown until posting parse."
+
+  - name: Perplexity
+    ats_provider: ashby
+    slug: perplexity
+    job_board_url: "https://jobs.ashbyhq.com/perplexity"
+    api_url: "https://api.ashbyhq.com/posting-api/job-board/perplexity?includeCompensation=true"
+    validation_status: live_ashby_board_observed_js_required
+    observed_at: "2026-06-21"
+    observed_signal: "Ashby board responded."
+    source_evidence_url: "https://jobs.ashbyhq.com/perplexity"
+    priority: high
+    expansion_signal: high
+    geo_focus: [USA, Remote]
+    categories: [AI, search, enterprise_saas]
+    role_fit: [enterprise_sales, partnerships, solutions_engineer]
+    eligibility_notes: "Validate postings before ranking."
+
+  - name: Cohere
+    ats_provider: ashby
+    slug: cohere
+    job_board_url: "https://jobs.ashbyhq.com/cohere"
+    api_url: "https://api.ashbyhq.com/posting-api/job-board/cohere?includeCompensation=true"
+    validation_status: live_ashby_board_observed_js_required
+    observed_at: "2026-06-21"
+    observed_signal: "Ashby board responded."
+    source_evidence_url: "https://jobs.ashbyhq.com/cohere"
+    priority: high
+    expansion_signal: medium
+    geo_focus: [USA, Canada, UK, Europe, Remote]
+    categories: [AI, enterprise_saas, developer_platform]
+    role_fit: [enterprise_sales, solutions_architect, customer_success, partnerships]
+    eligibility_notes: "Good AI enterprise target; parse location restrictions."
+
+  - name: ElevenLabs
+    ats_provider: ashby
+    slug: elevenlabs
+    job_board_url: "https://jobs.ashbyhq.com/elevenlabs"
+    api_url: "https://api.ashbyhq.com/posting-api/job-board/elevenlabs?includeCompensation=true"
+    validation_status: live_ashby_board_observed_js_required
+    observed_at: "2026-06-21"
+    observed_signal: "Ashby board responded."
+    source_evidence_url: "https://jobs.ashbyhq.com/elevenlabs"
+    priority: high
+    expansion_signal: high
+    geo_focus: [USA, UK, Poland, Europe, Remote]
+    categories: [AI, voice_ai, media_ai, enterprise_saas]
+    role_fit: [account_executive, partnerships, solutions_engineer, customer_success]
+    eligibility_notes: "European-founded AI company; parse visa and remote scope per posting."
+
+  - name: LangChain
+    ats_provider: ashby
+    slug: langchain
+    job_board_url: "https://jobs.ashbyhq.com/langchain"
+    api_url: "https://api.ashbyhq.com/posting-api/job-board/langchain?includeCompensation=true"
+    validation_status: live_ashby_board_observed_js_required
+    observed_at: "2026-06-21"
+    observed_signal: "Ashby board responded."
+    source_evidence_url: "https://jobs.ashbyhq.com/langchain"
+    priority: high
+    expansion_signal: high
+    geo_focus: [USA, Remote]
+    categories: [AI, developer_tools, agent_frameworks]
+    role_fit: [developer_relations, solutions_engineer, enterprise_sales, customer_success]
+    eligibility_notes: "Likely developer/platform focused; validate role mix at runtime."
+
+  - name: Weaviate
+    ats_provider: ashby
+    slug: weaviate
+    job_board_url: "https://jobs.ashbyhq.com/weaviate"
+    api_url: "https://api.ashbyhq.com/posting-api/job-board/weaviate?includeCompensation=true"
+    validation_status: live_ashby_board_observed_js_required
+    observed_at: "2026-06-21"
+    observed_signal: "Ashby board responded."
+    source_evidence_url: "https://jobs.ashbyhq.com/weaviate"
+    priority: high
+    expansion_signal: medium
+    geo_focus: [Netherlands, USA, UK, Europe, Remote]
+    categories: [data, vector_database, AI_infrastructure]
+    role_fit: [solutions_engineer, account_executive, developer_relations, customer_success]
+    eligibility_notes: "Strong Europe/data target; parse remote geography."
+
+  - name: Pinecone
+    ats_provider: ashby
+    slug: pinecone
+    job_board_url: "https://jobs.ashbyhq.com/pinecone"
+    api_url: "https://api.ashbyhq.com/posting-api/job-board/pinecone?includeCompensation=true"
+    validation_status: live_ashby_board_observed_js_required
+    observed_at: "2026-06-21"
+    observed_signal: "Ashby board responded."
+    source_evidence_url: "https://jobs.ashbyhq.com/pinecone"
+    priority: high
+    expansion_signal: medium
+    geo_focus: [USA, Europe, Remote]
+    categories: [data, vector_database, AI_infrastructure]
+    role_fit: [solutions_engineer, account_executive, customer_success, partnerships]
+    eligibility_notes: "Parse whether roles are US-only or global remote."
+
+  - name: Modal
+    ats_provider: ashby
+    slug: modal
+    job_board_url: "https://jobs.ashbyhq.com/modal"
+    api_url: "https://api.ashbyhq.com/posting-api/job-board/modal?includeCompensation=true"
+    validation_status: live_ashby_board_observed_js_required
+    observed_at: "2026-06-21"
+    observed_signal: "Ashby board responded."
+    source_evidence_url: "https://jobs.ashbyhq.com/modal"
+    priority: medium
+    expansion_signal: medium
+    geo_focus: [USA, Remote]
+    categories: [AI_infrastructure, cloud, developer_tools]
+    role_fit: [sales_engineer, solutions_engineer, enterprise_sales, developer_relations]
+    eligibility_notes: "Validate commercial/GTM roles at runtime."
+
+  - name: Lambda
+    ats_provider: ashby
+    slug: lambda
+    job_board_url: "https://jobs.ashbyhq.com/lambda"
+    api_url: "https://api.ashbyhq.com/posting-api/job-board/lambda?includeCompensation=true"
+    validation_status: live_ashby_board_observed_js_required
+    observed_at: "2026-06-21"
+    observed_signal: "Ashby board responded."
+    source_evidence_url: "https://jobs.ashbyhq.com/lambda"
+    priority: medium
+    expansion_signal: high
+    geo_focus: [USA, Remote]
+    categories: [AI_infrastructure, GPU_cloud, cloud]
+    role_fit: [enterprise_sales, solutions_architect, sales_engineer, partnerships]
+    eligibility_notes: "Infrastructure roles may skew US-only; parse remote_scope."
+
+  - name: Sierra
+    ats_provider: ashby
+    slug: sierra
+    job_board_url: "https://jobs.ashbyhq.com/sierra"
+    api_url: "https://api.ashbyhq.com/posting-api/job-board/sierra?includeCompensation=true"
+    validation_status: live_ashby_board_observed_js_required
+    observed_at: "2026-06-21"
+    observed_signal: "Ashby board responded."
+    source_evidence_url: "https://jobs.ashbyhq.com/sierra"
+    priority: high
+    expansion_signal: high
+    geo_focus: [USA, Remote]
+    categories: [AI, customer_experience_ai, enterprise_saas]
+    role_fit: [enterprise_sales, solutions_engineer, customer_success, partnerships]
+    eligibility_notes: "Validate job postings through Ashby API."
+
+  - name: Harvey
+    ats_provider: ashby
+    slug: harvey
+    job_board_url: "https://jobs.ashbyhq.com/harvey"
+    api_url: "https://api.ashbyhq.com/posting-api/job-board/harvey?includeCompensation=true"
+    validation_status: live_ashby_board_observed_js_required
+    observed_at: "2026-06-21"
+    observed_signal: "Ashby board responded."
+    source_evidence_url: "https://jobs.ashbyhq.com/harvey"
+    priority: high
+    expansion_signal: high
+    geo_focus: [USA, UK, Europe]
+    categories: [AI, legaltech, enterprise_saas]
+    role_fit: [enterprise_sales, solutions_engineer, customer_success, partnerships]
+    eligibility_notes: "Strong enterprise SaaS/GTM target; validate country requirements."
+
+  - name: Deel
+    ats_provider: ashby
+    slug: deel
+    job_board_url: "https://jobs.ashbyhq.com/deel"
+    api_url: "https://api.ashbyhq.com/posting-api/job-board/deel?includeCompensation=true"
+    validation_status: live_ashby_board_observed_js_required
+    observed_at: "2026-06-21"
+    observed_signal: "Ashby board responded."
+    source_evidence_url: "https://jobs.ashbyhq.com/deel"
+    priority: medium
+    expansion_signal: high
+    geo_focus: [USA, Europe, Remote_Global]
+    categories: [HRtech, fintech, remote_work, enterprise_saas]
+    role_fit: [account_executive, sales_engineer, customer_success, partnerships]
+    eligibility_notes: "Remote-first company; still parse specific country restrictions."
+
+  - name: Vercel
+    ats_provider: ashby
+    slug: vercel
+    job_board_url: "https://jobs.ashbyhq.com/vercel"
+    api_url: "https://api.ashbyhq.com/posting-api/job-board/vercel?includeCompensation=true"
+    validation_status: live_ashby_board_observed_js_required
+    observed_at: "2026-06-21"
+    observed_signal: "Ashby board responded."
+    source_evidence_url: "https://jobs.ashbyhq.com/vercel"
+    priority: high
+    expansion_signal: medium
+    geo_focus: [USA, UK, Germany, Remote]
+    categories: [developer_tools, cloud, frontend_infrastructure, enterprise_saas]
+    role_fit: [enterprise_sales, solutions_engineer, developer_relations, customer_success]
+    eligibility_notes: "Good devtools/GTM target; validate remote_scope."
+
+  - name: Replit
+    ats_provider: ashby
+    slug: replit
+    job_board_url: "https://jobs.ashbyhq.com/replit"
+    api_url: "https://api.ashbyhq.com/posting-api/job-board/replit?includeCompensation=true"
+    validation_status: live_ashby_board_observed_js_required
+    observed_at: "2026-06-21"
+    observed_signal: "Ashby board responded."
+    source_evidence_url: "https://jobs.ashbyhq.com/replit"
+    priority: medium
+    expansion_signal: medium
+    geo_focus: [USA, Remote]
+    categories: [AI, developer_tools, coding_platform]
+    role_fit: [enterprise_sales, solutions_engineer, partnerships, customer_success]
+    eligibility_notes: "Validate if GTM roles are active."
+
+  - name: Runway Financial
+    ats_provider: ashby
+    slug: runway
+    job_board_url: "https://jobs.ashbyhq.com/runway"
+    api_url: "https://api.ashbyhq.com/posting-api/job-board/runway?includeCompensation=true"
+    validation_status: live_ashby_board_observed_js_required
+    observed_at: "2026-06-21"
+    observed_signal: "Ashby board responded; page title identifies Runway Financial."
+    source_evidence_url: "https://jobs.ashbyhq.com/runway"
+    priority: medium
+    expansion_signal: medium
+    geo_focus: [USA, Remote]
+    categories: [fintech, finance_ops, enterprise_saas]
+    role_fit: [account_executive, customer_success, solutions_consultant]
+    eligibility_notes: "Not Runway AI; keep name explicit to avoid false matching."

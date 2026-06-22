@@ -1,0 +1,25 @@
+{
+  "jobs": [
+    {
+      "id": "ashby-999",
+      "title": "Account Executive, Enterprise",
+      "jobUrl": "https://jobs.ashbyhq.com/openai/ashby-999",
+      "publishedAt": "2026-06-15T08:00:00Z",
+      "locationName": "Remote US",
+      "employmentType": "Full-Time",
+      "address": {
+        "city": "San Francisco",
+        "addressRegion": "CA",
+        "addressCountry": "US"
+      },
+      "descriptionHtml": "<p>Join OpenAI's Enterprise Sales team to bring AGI to the world's largest companies.</p>",
+      "compensation": {
+        "compensationTier": {
+          "minimum": 150000,
+          "maximum": 200000,
+          "currency": "USD"
+        }
+      }
+    }
+  ]
+}
