@@ -21,27 +21,37 @@ class SearchResponseJob(BaseModel):
     class Config:
         from_attributes = True
 
-@router.get("/", response_model=List[SearchResponseJob])
+class SearchResponse(BaseModel):
+    results: List[SearchResponseJob]
+    total: int
+    has_more: bool
+    offset: int
+
+@router.get("/", response_model=SearchResponse)
 async def search_jobs(
     q: str = Query(..., description="Natural language search query"),
     eligibility_flag: Optional[str] = None,
     remote_scope: Optional[str] = None,
     country_code: Optional[str] = None,
-    limit: int = 50,
+    limit: int = 20,
+    offset: int = 0,
     db: AsyncSession = Depends(get_db)
 ):
     orchestrator = SearchOrchestrator(db)
-    
+
     filters = {}
     if eligibility_flag: filters["eligibility_flag"] = eligibility_flag
     if remote_scope: filters["remote_scope"] = remote_scope
     if country_code: filters["country_code"] = country_code
-    
-    results = await orchestrator.search(query=q, filters=filters, limit=limit)
-    
-    # Format for response
+
+    # Fetch limit+1 to detect if there are more results
+    results = await orchestrator.search(query=q, filters=filters, limit=limit + 1, offset=offset)
+
+    has_more = len(results) > limit
+    page_results = results[:limit]
+
     out = []
-    for job in results:
+    for job in page_results:
         out.append(SearchResponseJob(
             id=str(job.id),
             title=job.title,
@@ -53,4 +63,10 @@ async def search_jobs(
             apply_url=job.apply_url,
             posted_at=job.posted_at.isoformat() if job.posted_at else None
         ))
-    return out
+
+    return SearchResponse(
+        results=out,
+        total=len(out),
+        has_more=has_more,
+        offset=offset
+    )

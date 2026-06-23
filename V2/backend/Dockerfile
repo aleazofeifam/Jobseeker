@@ -20,6 +20,10 @@ COPY pyproject.toml .
 COPY . .
 RUN pip install -e .
 
+# Install playwright browsers (for crawl4ai and scrapling)
+RUN playwright install chromium
+RUN playwright install-deps chromium
+
 EXPOSE 8000
 
 # Run uvicorn by default

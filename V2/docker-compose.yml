@@ -71,6 +71,23 @@ services:
         condition: service_healthy
     command: ["celery", "-A", "app.tasks.celery_app", "worker", "--loglevel=info"]
 
+  celery-beat:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: jobsearch-celery-beat
+    environment:
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@postgres:5432/jobsearch
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - ./backend:/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: ["celery", "-A", "app.tasks.celery_app", "beat", "--loglevel=info"]
+
   frontend:
     build:
       context: ./frontend
@@ -89,5 +106,4 @@ services:
     command: ["npm", "run", "dev"]
 
 volumes:
-  pgdata:
   redisdata:

@@ -25,7 +25,10 @@ dependencies = [
     "python-jobspy>=1.1.48",
     "beautifulsoup4>=4.12.3",
     "python-dateutil>=2.9.0.post0",
-    "cryptography>=42.0.8"
+    "cryptography>=42.0.8",
+    "crawl4ai>=0.4.2",
+    "scrapling>=0.2.2",
+    "playwright>=1.49.0"
 ]
 
 [project.optional-dependencies]

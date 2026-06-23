@@ -19,24 +19,30 @@ async def create_company(company_in: CompanyCreate, db: AsyncSession = Depends(g
     stmt = select(TargetCompany).where(TargetCompany.name == company_in.name)
     result = await db.execute(stmt)
     existing = result.scalars().first()
+    
     if existing:
-        raise HTTPException(status_code=400, detail="Company already exists.")
+        company = existing
+    else:
+        company = TargetCompany(name=company_in.name)
 
-    new_company = TargetCompany(name=company_in.name)
     if company_in.ats_provider == "greenhouse":
-        new_company.greenhouse_slug = company_in.ats_slug
+        company.greenhouse_slug = company_in.ats_slug
     elif company_in.ats_provider == "lever":
-        new_company.lever_slug = company_in.ats_slug
+        company.lever_slug = company_in.ats_slug
     elif company_in.ats_provider == "ashby":
-        new_company.ashby_slug = company_in.ats_slug
+        company.ashby_slug = company_in.ats_slug
+    elif company_in.ats_provider == "official_careers_page":
+        company.official_careers_url = company_in.ats_slug
     else:
         raise HTTPException(status_code=400, detail="Unsupported ATS Provider")
 
-    db.add(new_company)
+    if not existing:
+        db.add(company)
+        
     await db.commit()
-    await db.refresh(new_company)
+    await db.refresh(company)
     
     # Enqueue celery task for immediate ingestion
-    ingest_single_company.delay(str(new_company.id))
+    ingest_single_company.delay(str(company.id))
 
-    return {"status": "success", "id": str(new_company.id), "message": "Empresa guardada, la extracción se está realizando en background."}
+    return {"status": "success", "id": str(company.id), "message": "Empresa guardada/actualizada, la extracción se está realizando en background."}

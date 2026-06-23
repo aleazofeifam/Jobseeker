@@ -12,7 +12,7 @@ class SearchOrchestrator:
     def __init__(self, session: AsyncSession):
         self.session = session
         
-    async def search(self, query: str, filters: dict = None, limit: int = 50):
+    async def search(self, query: str, filters: dict = None, limit: int = 20, offset: int = 0):
         """
         Executes a semantic search over jobs combined with hard filters.
         """
@@ -38,7 +38,7 @@ class SearchOrchestrator:
                 
         # Order by closest vector (lowest distance) and secondary freshness
         stmt = stmt.order_by(JobEmbedding.vector.cosine_distance(query_vector), desc(Job.posted_at))
-        stmt = stmt.limit(limit)
+        stmt = stmt.offset(offset).limit(limit)
         
         result = await self.session.execute(stmt)
         rows = result.all()

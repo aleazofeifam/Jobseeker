@@ -37,22 +37,33 @@ class IngestionService:
         ats_provider = None
         slug = None
         
-        # Decide primary ATS based on what is available
         if company.greenhouse_slug:
             ats_provider = "greenhouse"
             slug = company.greenhouse_slug
         elif company.lever_slug:
             ats_provider = "lever"
             slug = company.lever_slug
-        elif company.ashby_slug:
-            ats_provider = "ashby"
-            slug = company.ashby_slug
+        elif company.official_careers_url:
+            ats_provider = "official_careers_page"
+            slug = company.official_careers_url
+        elif company.name and not (company.greenhouse_slug or company.lever_slug or company.ashby_slug):
+            # Fallback for companies with no ATS assigned but we want to try to scrape their official site
+            ats_provider = "official_careers_page"
+            slug = company.name
             
         if not ats_provider or not slug:
-            logger.warning(f"Skipping {company.name}: No ATS slug configured.")
+            logger.warning(f"Skipping {company.name}: No ATS slug/url configured.")
             return
 
-        connector = connector_registry.get_connector(ats_provider)
+        if ats_provider == "official_careers_page":
+            from app.connectors.advanced_scraper import AdvancedScraperConnector
+            connector = AdvancedScraperConnector()
+            if not slug.startswith("http"):
+                logger.warning(f"official_careers_page requires a full URL. '{slug}' is invalid.")
+                return
+        else:
+            connector = connector_registry.get_connector(ats_provider)
+
         if not connector:
             logger.warning(f"Skipping {company.name}: Connector '{ats_provider}' not found.")
             return
