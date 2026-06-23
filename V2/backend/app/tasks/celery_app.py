@@ -23,4 +23,9 @@ celery_app.conf.beat_schedule = {
         'task': 'app.tasks.ingestion_task.ingest_all_ats',
         'schedule': settings.ATS_INGEST_INTERVAL_HOURS * 3600.0,
     },
+    'cleanup-jobs-every-24-hours': {
+        'task': 'app.tasks.ingestion_task.cleanup_old_jobs',
+        'schedule': 86400.0, # Every 24 hours
+        'args': (15,) # 15 days cutoff
+    },
 }

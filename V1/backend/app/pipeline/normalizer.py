@@ -53,16 +53,24 @@ def _coerce_utc(dt: datetime | None) -> datetime | None:
     return dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt.astimezone(timezone.utc)
 
 
+def _clamp_str(value: str | None, max_len: int) -> str | None:
+    if not value:
+        return None
+    return value[:max_len] if len(value) > max_len else value
+
+
 def normalize_raw_job(raw: RawJobPayload) -> NormalizedJobData:
-    title = raw.title or ""
-    company = raw.company or ""
-    location = raw.location_raw or ""
+    title = _clamp_str(raw.title or "", 512) or ""
+    company = _clamp_str(raw.company or "", 256) or ""
+    location = _clamp_str(raw.location_raw or "", 512) or ""
     country_code = raw.country_code or extract_country_from_location(location) or normalize_country_code(raw.country)
     city = raw.city
     if not city and location:
         parts = [p.strip() for p in location.split(",")]
         if parts:
-            city = parts[0]
+            city = _clamp_str(parts[0], 128)
+    elif city:
+        city = _clamp_str(city, 128)
     description_clean = clean_description(raw.description)
     combined = f"{title} {location} {description_clean}"
     remote_type = raw.remote_type if raw.remote_type != "unknown" else infer_remote_type(combined)

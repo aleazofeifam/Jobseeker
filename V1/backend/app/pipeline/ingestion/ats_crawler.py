@@ -39,10 +39,14 @@ def crawl_ats_boards(db: Session, ats_filter: str | None = None, limit_companies
             continue
         result = connector.search(ConnectorSearchInput(company_slugs=slugs, limit=5000))
         for raw in result.jobs:
-            db.add(RawJobRecord(ingestion_run_id=run.id, source=raw.source, payload=raw.raw_payload or {}))
-            normalized = normalize_raw_job(raw)
-            upsert_job(db, normalized)
-            total_jobs += 1
+            try:
+                db.add(RawJobRecord(ingestion_run_id=run.id, source=raw.source, payload=raw.raw_payload or {}))
+                normalized = normalize_raw_job(raw)
+                upsert_job(db, normalized)
+                total_jobs += 1
+            except Exception as exc:  # noqa: BLE001
+                db.rollback()
+                errors.append(f"{raw.title or raw.source_job_id}: {exc}")
         if result.error:
             errors.append(result.error)
         run.companies_processed += len(slugs)
@@ -76,16 +80,22 @@ def crawl_company_board(db: Session, company_id: uuid.UUID) -> dict:
     slugs = [{"slug": company.slug, "name": company.name}]
     result = connector.search(ConnectorSearchInput(company_slugs=slugs, limit=5000))
     total_jobs = 0
+    job_errors: list[str] = []
     for raw in result.jobs:
-        db.add(RawJobRecord(ingestion_run_id=run.id, source=raw.source, payload=raw.raw_payload or {}))
-        normalized = normalize_raw_job(raw)
-        upsert_job(db, normalized)
-        total_jobs += 1
+        try:
+            db.add(RawJobRecord(ingestion_run_id=run.id, source=raw.source, payload=raw.raw_payload or {}))
+            normalized = normalize_raw_job(raw)
+            upsert_job(db, normalized)
+            total_jobs += 1
+        except Exception as exc:  # noqa: BLE001 — log and continue per job
+            db.rollback()
+            job_errors.append(f"{raw.title or raw.source_job_id}: {exc}")
 
     company.job_count_last_seen = total_jobs
     run.companies_processed = 1
     run.jobs_ingested = total_jobs
-    run.errors = [result.error] if result.error else None
+    errors = ([result.error] if result.error else []) + job_errors
+    run.errors = errors or None
     run.status = "complete"
     run.finished_at = datetime.now(timezone.utc)
     db.commit()
@@ -95,6 +105,7 @@ def crawl_company_board(db: Session, company_id: uuid.UUID) -> dict:
         "name": company.name,
         "jobs_ingested": total_jobs,
         "error": result.error,
+        "job_errors": job_errors[:5] if job_errors else None,
     }
 
 
@@ -173,7 +184,10 @@ def upsert_job(db: Session, normalized, embedding_vector: list[float] | None = N
         from app.config import get_settings
 
         settings = get_settings()
-        vector = embedding_vector if embedding_vector is not None else embed_texts([job_embedding_text(job)])[0]
-        db.add(JobEmbedding(job_id=job.id, model=settings.embedding_model, vector=vector))
+        try:
+            vector = embedding_vector if embedding_vector is not None else embed_texts([job_embedding_text(job)])[0]
+            db.add(JobEmbedding(job_id=job.id, model=settings.embedding_model, vector=vector))
+        except Exception:
+            pass  # job stays indexed; semantic search falls back to keyword match
     db.commit()
     return job

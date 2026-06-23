@@ -99,6 +99,37 @@ make validate
 | `GET/POST/PATCH /api/companies/memory` | Memoria por empresa + señales |
 | `POST /api/ingestion/trigger` | Crawl ATS manual |
 | `GET /api/connectors/health` | Salud conectores |
+| `GET/POST/PATCH /api/profile` | Perfil del usuario (parseo de CV con IA, preferencias) |
+| `POST /api/career-ops/scan` | Descubrir + validar + crawl de una empresa en un paso |
+| `POST /api/career-ops/triage` | Quick-score de fit sobre resultados de una búsqueda |
+| `POST /api/career-ops/evaluate` | Evaluación A–F (1.0–5.0) de un job |
+| `POST /api/career-ops/tailor-resume` | CV adaptado al job (ATS) |
+| `POST /api/career-ops/apply-assist` | Checklist + respuestas de aplicación |
+| `POST /api/career-ops/research` | Brief de inteligencia de empresa |
+| `POST /api/career-ops/outreach` | Borrador de mensaje a recruiter/hiring manager |
+| `POST /api/career-ops/compare` | Comparación side-by-side de 2–4 jobs |
+| `GET /api/career-ops/track/stats` | Métricas del pipeline |
+
+## Career Ops (módulo IA)
+
+Integra las 9 capacidades del [career-ops-plugin](https://github.com/andrew-shwetzer/career-ops-plugin)
+(MIT) como módulo nativo sobre FastAPI + Next.js, usando OpenRouter para las skills
+generativas y reutilizando el motor de búsqueda y el CRM existentes. Ver
+[`ATTRIBUTION.md`](ATTRIBUTION.md).
+
+Flujo end-to-end: **Perfil** (`/profile`, pega tu CV) → **Scan** (`/companies`, botón
+Escanear) → **Búsqueda** semántica → **Triage IA** (quick-score en la tabla de
+resultados) → **Evaluar** A–F y **CV adaptado** / **Aplicación** / **Research** (panel
+de detalle del job) → **Pipeline** (stats + outreach) → **Comparar** (`/compare`).
+
+- Las referencias del plugin (rúbrico, arquetipos, esquema de perfil, reglas ATS,
+  estados) están portadas en `backend/app/career_ops/prompts/`.
+- Cada skill tiene un endpoint síncrono y, para las lentas (evaluate, triage, tailor,
+  research), una variante async vía Celery (`async_mode: true`) cuyos resultados se
+  consultan con los `GET` correspondientes.
+- **Requiere `OPENROUTER_API_KEY`** en `.env`. Sin la key, los endpoints
+  `/api/career-ops/*` devuelven 400 con un mensaje claro y el resto de la app sigue
+  funcionando.
 
 ## CRM y señales
 

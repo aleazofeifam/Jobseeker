@@ -263,3 +263,100 @@ class ApplicationEvent(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     pipeline_item: Mapped["ApplicationPipelineItem"] = relationship(back_populates="events")
+
+
+# ---------------------------------------------------------------------------
+# Career Ops models (profile, evaluations, generated artifacts, triage,
+# company research). Adapted from career-ops-plugin (see ATTRIBUTION.md).
+# ---------------------------------------------------------------------------
+
+
+class UserProfile(Base):
+    __tablename__ = "user_profiles"
+
+    # Single-user MVP: there is at most one profile row.
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    name: Mapped[str | None] = mapped_column(String(256), nullable=True)
+    raw_resume: Mapped[str | None] = mapped_column(Text, nullable=True)
+    structured: Mapped[dict] = mapped_column(JSONB, default=dict)
+    target_roles: Mapped[list] = mapped_column(JSONB, default=list)
+    archetype: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    location_prefs: Mapped[dict] = mapped_column(JSONB, default=dict)
+    salary_min: Mapped[float | None] = mapped_column(Float, nullable=True)
+    salary_target: Mapped[float | None] = mapped_column(Float, nullable=True)
+    salary_currency: Mapped[str | None] = mapped_column(String(8), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class ResumeVersion(Base):
+    __tablename__ = "resume_versions"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    label: Mapped[str] = mapped_column(String(256), nullable=False)
+    content_md: Mapped[str] = mapped_column(Text, nullable=False)
+    is_base: Mapped[bool] = mapped_column(Boolean, default=False)
+    source_job_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("jobs.id", ondelete="SET NULL"), nullable=True)
+    keywords_matched: Mapped[list | None] = mapped_column(JSONB, nullable=True)
+    model: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class JobEvaluation(Base):
+    __tablename__ = "job_evaluations"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    job_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("jobs.id", ondelete="CASCADE"), index=True)
+    score: Mapped[float] = mapped_column(Float, nullable=False)
+    grade: Mapped[str] = mapped_column(String(2), nullable=False)
+    label: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    archetype: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    summary: Mapped[str | None] = mapped_column(Text, nullable=True)
+    sections: Mapped[dict] = mapped_column(JSONB, default=dict)
+    model: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class TriageResult(Base):
+    __tablename__ = "triage_results"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    search_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("searches.id", ondelete="CASCADE"), nullable=True)
+    job_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("jobs.id", ondelete="CASCADE"), index=True)
+    quick_score: Mapped[float] = mapped_column(Float, nullable=False)
+    dimensions: Mapped[dict] = mapped_column(JSONB, default=dict)
+    recommendation: Mapped[str] = mapped_column(String(16), default="maybe")
+    reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    status: Mapped[str] = mapped_column(String(16), default="triaged")
+    model: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class GeneratedArtifact(Base):
+    __tablename__ = "generated_artifacts"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    artifact_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    pipeline_item_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("application_pipeline_items.id", ondelete="CASCADE"), nullable=True
+    )
+    job_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("jobs.id", ondelete="SET NULL"), nullable=True)
+    title: Mapped[str | None] = mapped_column(String(256), nullable=True)
+    content_md: Mapped[str] = mapped_column(Text, nullable=False)
+    artifact_metadata: Mapped[dict] = mapped_column(JSONB, default=dict)
+    model: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class CompanyResearchBrief(Base):
+    __tablename__ = "company_research_briefs"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    company_memory_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("company_memory.id", ondelete="CASCADE"), nullable=True
+    )
+    company_name: Mapped[str] = mapped_column(String(256), nullable=False)
+    brief: Mapped[dict] = mapped_column(JSONB, default=dict)
+    sources: Mapped[list] = mapped_column(JSONB, default=list)
+    model: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

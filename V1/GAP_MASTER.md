@@ -1,6 +1,6 @@
 # GAP Master — Buscador de Empleo V1
 
-> Última actualización: **2026-06-21**  
+> Última actualización: **2026-06-22**  
 > Servicios: **apagados** (`docker compose down` en V1)  
 > Datos: **conservados** en `./data/postgres` y `./data/redis`
 
@@ -13,10 +13,17 @@ Documento de continuidad para retomar el proyecto. Resume qué está hecho, qué
 ```bash
 cd "/Users/aleazofeifam/Documents/Buscador de trabajo/V1"
 docker compose up -d          # levanta postgres, redis, backend, worker, beat, frontend
+make init-db                  # IMPORTANTE: crea las tablas nuevas de Career Ops (idempotente)
 # UI: http://localhost:3000
 # API: http://localhost:8000
 make test                     # tests unitarios (sin red)
 ```
+
+> Tras incorporar el módulo Career Ops, ejecuta `make init-db` una vez. Usa
+> `create_all`, así que solo crea las tablas faltantes (`user_profiles`,
+> `resume_versions`, `job_evaluations`, `triage_results`, `generated_artifacts`,
+> `company_research_briefs`) sin tocar los datos existentes. Define
+> `OPENROUTER_API_KEY` en `.env` para las skills de IA.
 
 Backup disponible: `./backups/jobsearch_20260621_173733.sql`
 
@@ -47,9 +54,21 @@ Backup disponible: `./backups/jobsearch_20260621_173733.sql`
 - [x] CRUD API: discover, create, patch, delete (soft), validate
 - [x] UI `/companies` — agregar, detectar, validar, sincronizar, desactivar
 
+### Career Ops — módulo IA (nuevo, 2026-06-22)
+Integración completa de [career-ops-plugin](https://github.com/andrew-shwetzer/career-ops-plugin) (MIT). Ver `ATTRIBUTION.md`.
+- [x] Capa LLM OpenRouter (`backend/app/llm/openrouter_client.py`) con `complete` y `complete_json`
+- [x] Prompts/referencias portadas (`backend/app/career_ops/prompts/`): rúbrico, arquetipos, perfil, ATS, estados
+- [x] Modelos: `UserProfile`, `ResumeVersion`, `JobEvaluation`, `TriageResult`, `GeneratedArtifact`, `CompanyResearchBrief`
+- [x] Perfil: `GET/POST/PATCH /api/profile` + página `/profile` (pega CV → parseo IA)
+- [x] Skills `/api/career-ops/*`: scan, triage, evaluate, tailor-resume, apply-assist, research, outreach, compare, track/stats
+- [x] Tasks Celery async para evaluate/triage/tailor/research (`async_mode: true` + GETs de polling)
+- [x] UI: triage + badges en búsqueda, panel Career Ops en job detail, `/compare`, stats + outreach en pipeline, botón Escanear en `/companies`
+- [x] Tests unit (`test_career_ops.py`) con LLM mockeado
+
 ### Tests
-- [x] ~27 tests (unit + integration markers)
+- [x] ~42 tests (unit + integration markers)
 - [x] `test_ats_discovery.py` — parsing de URLs careers
+- [x] `test_career_ops.py` — grading + parseo JSON del cliente LLM (mock)
 
 ---
 
@@ -59,10 +78,10 @@ Backup disponible: `./backups/jobsearch_20260621_173733.sql`
 
 | # | Gap | Por qué importa | Archivos clave |
 |---|-----|-----------------|----------------|
-| 1 | **Validar empresas seed en bulk** | La mayoría de las ~250 empresas siguen con `verified=false`; el crawl ATS solo procesa verificadas | `scripts/validate_slugs.py`, `POST /api/target-companies/validate` |
-| 2 | **Disparar crawl ATS completo post-validación** | Sin crawl, el índice local está casi vacío; las búsquedas dependen de Remotive/Arbeitnow | `POST /api/ingestion/trigger`, Celery beat |
+| 1 | ~~Validar empresas seed en bulk~~ ✅ | Botón "Validar todo" en `/companies` + `POST /api/target-companies/validate` | `frontend/src/app/companies/page.tsx` |
+| 2 | ~~Disparar crawl ATS completo~~ ✅ | Botón "Sincronizar todo" en `/companies` → `POST /api/ingestion/trigger` | `frontend/src/app/companies/page.tsx` |
 | 3 | **UI de edición de empresa** | PATCH existe en API pero la UI solo permite agregar/desactivar; no editar slug/URL | `frontend/src/app/companies/page.tsx` |
-| 4 | **README desactualizado** | No documenta endpoints de empresas ni página `/companies` | `README.md` |
+| 4 | ~~README desactualizado~~ ✅ | Documenta empresas + módulo Career Ops | `README.md` |
 
 ### P1 — CRM y UX
 
@@ -153,11 +172,13 @@ make backup
 
 | Ruta | Estado |
 |------|--------|
-| `/` | Búsqueda + sort + filtros |
-| `/pipeline` | Kanban CRM |
-| `/companies` | Gestión empresas objetivo |
+| `/` | Búsqueda + sort + filtros + triage IA + panel Career Ops |
+| `/pipeline` | Kanban CRM + stats (track) + outreach |
+| `/companies` | Gestión empresas + Escanear / Validar todo / Sincronizar todo |
+| `/profile` | Perfil del usuario (parseo de CV con IA) |
+| `/compare` | Comparación side-by-side de oportunidades |
 | `/companies/memory` | **No existe** — pendiente P1 |
-| Job detail panel | **Parcial** — pendiente P1 |
+| Job detail panel | ✅ con evaluar / CV / aplicación / research |
 
 ---
 

@@ -38,3 +38,20 @@ def ingest_single_company(company_id: str):
             else:
                 logger.error(f"Company {company_id} not found in DB")
     asyncio.run(_run())
+
+@celery_app.task(name="app.tasks.ingestion_task.cleanup_old_jobs")
+def cleanup_old_jobs(days: int = 15):
+    """Deletes jobs that are older than the specified number of days."""
+    logger.info(f"Starting cleanup of jobs older than {days} days")
+    async def _run():
+        async with async_session_maker() as session:
+            from sqlalchemy import delete
+            from app.models.job import Job
+            from datetime import datetime, timezone, timedelta
+            cutoff_date = datetime.now(timezone.utc) - timedelta(days=days)
+            stmt = delete(Job).where(Job.posted_at < cutoff_date)
+            result = await session.execute(stmt)
+            await session.commit()
+            logger.info(f"Deleted {result.rowcount} jobs older than {days} days.")
+    asyncio.run(_run())
+    return "Cleanup complete"

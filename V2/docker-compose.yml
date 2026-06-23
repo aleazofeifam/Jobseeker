@@ -45,6 +45,8 @@ services:
       EMBEDDING_PROVIDER: sentence-transformers
       EMBEDDING_MODEL: intfloat/multilingual-e5-small
       EMBEDDING_DIMENSION: 384
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-openai/gpt-4o-mini}
     volumes:
       - ./backend:/app
     depends_on:

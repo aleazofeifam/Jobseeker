@@ -25,3 +25,4 @@ celery_app.autodiscover_tasks(["app.workers"])
 # Register task modules (not named tasks.py)
 import app.workers.tasks_search  # noqa: E402, F401
 import app.workers.tasks_ingestion  # noqa: E402, F401
+import app.workers.tasks_career_ops  # noqa: E402, F401

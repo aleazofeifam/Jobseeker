@@ -20,3 +20,21 @@ def test_parse_careers_url(url: str, expected: tuple[str, str]):
 
 def test_slugify_name():
     assert slugify_name("Acme Corp.") == "acme-corp"
+
+
+def test_clamp_long_location():
+    from app.pipeline.normalizer import _clamp_str, normalize_raw_job
+    from app.connectors.types import RawJobPayload
+
+    long_loc = "Remote; " + "; ".join(f"State {i}, USA" for i in range(100))
+    raw = RawJobPayload(
+        source="greenhouse",
+        source_job_id="123",
+        title="Engineer",
+        company="Datadog",
+        location_raw=long_loc,
+        description="Build things",
+    )
+    normalized = normalize_raw_job(raw)
+    assert normalized.location_raw is not None
+    assert len(normalized.location_raw) <= 512

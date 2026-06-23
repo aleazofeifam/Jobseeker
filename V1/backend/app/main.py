@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import company_memory, connectors, jobs, pipeline, searches
+from app.api.routes import career_ops, company_memory, connectors, jobs, pipeline, profile, searches
 from app.config import get_settings
 
 
@@ -28,6 +28,8 @@ def create_app() -> FastAPI:
     app.include_router(pipeline.router)
     app.include_router(connectors.router)
     app.include_router(company_memory.router)
+    app.include_router(profile.router)
+    app.include_router(career_ops.router)
     return app
 
 

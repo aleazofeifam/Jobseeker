@@ -108,6 +108,19 @@ class ApplicationEventType(StrEnum):
     STAGE_CHANGED = "stage_changed"
 
 
+class ArtifactType(StrEnum):
+    RESUME = "resume"
+    COVER_LETTER = "cover_letter"
+    OUTREACH = "outreach"
+    APPLY_CHECKLIST = "apply_checklist"
+
+
+class TriageRecommendation(StrEnum):
+    EVALUATE = "evaluate"
+    MAYBE = "maybe"
+    SKIP = "skip"
+
+
 class ConnectorId(StrEnum):
     GREENHOUSE = "greenhouse"
     LEVER = "lever"
