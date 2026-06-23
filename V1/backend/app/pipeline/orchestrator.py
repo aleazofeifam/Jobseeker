@@ -37,7 +37,7 @@ def search_index(db: Session, query: str, filters: dict) -> list[Job]:
         q = q.filter(or_(Job.remote_type == filters["remote_type"], Job.remote_type == "unknown"))
     if filters.get("eligibility_flag"):
         q = q.filter(Job.eligibility_flag == filters["eligibility_flag"])
-    jobs = q.limit(1000).all()
+    jobs = q.limit(150).all()
     if not tokens:
         return jobs
     return [j for j in jobs if matches_any_keyword(f"{j.title} {j.description_clean}", tokens)]
@@ -130,13 +130,17 @@ def execute_search(db: Session, search_id: uuid.UUID) -> None:
         db.commit()
 
     deduped = dedupe_jobs(normalized_jobs)
+    # Cap before embedding — CPU in Docker cannot encode hundreds of jobs in one search.
+    MAX_EMBED = 75
+    if len(deduped) > MAX_EMBED:
+        deduped = deduped[:MAX_EMBED]
     # Batch embeddings once (CPU is slow per-call). Reuse vectors for both semantic
     # scoring and persistence to avoid hundreds of single-job encodes.
     vectors_by_fp: dict[str, list[float]] = {}
     semantic_scores: dict[str, float] = {}
     if deduped:
         query_vec = embed_texts([search.query_text])[0]
-        job_texts = [f"{j.title} {j.company} {j.description_clean or ''}" for j in deduped]
+        job_texts = [f"{j.title} {j.company}" for j in deduped]
         job_vecs = embed_texts(job_texts)
         for job, vec in zip(deduped, job_vecs):
             vectors_by_fp[job.canonical_fingerprint] = vec

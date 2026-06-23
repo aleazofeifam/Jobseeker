@@ -2,6 +2,18 @@
 
 Web app local-first para buscar empleo en USA y Europa con motor semántico, elegibilidad geográfica, deduplicación multi-fuente y **CRM personal** (Kanban, pipeline, memoria por empresa).
 
+## Documentación
+
+Documentación completa para desarrolladores y LLMs en **[`docs/`](./docs/README.md)**:
+
+| Documento | Contenido |
+|-----------|-----------|
+| [docs/README.md](./docs/README.md) | Índice maestro — **empezar aquí** |
+| [docs/00-OVERVIEW.md](./docs/00-OVERVIEW.md) | Visión, stack, flujos |
+| [docs/GAP-MASTER.md](./docs/GAP-MASTER.md) | Gaps abiertos y plan de continuidad |
+| [docs/03-API-REFERENCE.md](./docs/03-API-REFERENCE.md) | Referencia REST |
+| [docs/adr/](./docs/adr/) | Architecture Decision Records |
+
 ## Stack
 
 - **Backend:** Python FastAPI + SQLAlchemy + Celery + Redis + pgvector
@@ -157,10 +169,12 @@ make test
 
 ```
 V1/
+├── docs/             # Documentación (overview, API, GAP, ADRs)
 ├── backend/          # FastAPI + conectores + pipeline + CRM
 ├── frontend/         # Next.js UI
 ├── docker/           # Dockerfiles
 ├── docker-compose.yml
 ├── target_companies*.yaml  # originales (copia en backend/data/)
+├── GAP_MASTER.md     # Puntero a docs/GAP-MASTER.md
 └── Makefile
 ```
