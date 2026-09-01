@@ -1,0 +1,31 @@
+---
+description: Multi-market job search (CR + USA) — profiles, eligibility, visa sponsors, extensible regions
+alwaysApply: true
+---
+
+# Multi-market search (Final/)
+
+Final/ runs **Costa Rica and USA in parallel**. Do not replace CR with US. Canonical decision: `Final/docs/adr/ADR-001-multi-market-search.md`. Full plan: `Final/docs/plans/usa-ky-expansion.md`.
+
+## Rules
+
+- Jobs carry `market` ∈ {`CR`, `US`} (more codes later). UI/API filter by market/country (`?market=CR|US`).
+- For USA, jobs may also carry indexed `state` (`KY`, `FL`, …; `NULL` = remote / unknown). Filter with `?state=FL|KY|REMOTE` (REMOTE = `state IS NULL`). UI shows **Estado** only when `market=US`.
+- Geography and eligibility live in **YAML profiles**, not hardcoded cities in engine code.
+  - CR: `backend/profile.yaml` / `profiles/cr.yaml` — Tres Ríos / GAM.
+  - US hubs: all `backend/profiles/us_*.yaml` (e.g. `us_ky.yaml` Wilmore/Lex/Louisville; `us_fl.yaml` Tampa Bay).
+  - Profiles are keyed by **slug** (`us_ky`, `us_fl`); `job.market` stays `US`. Enricher picks the best hub gazetteer for scoring.
+- Adding states/cities = new `us_XX.yaml` + gazetteer + sources (+ optional DOL LCA state filter). No pipeline fork and **no new market code**.
+- US remote OK with **sponsorship signal** (JD keywords). Any visa type. “Unable to sponsor” / work-auth-only → `review`.
+- US: LATAM/CR-only → `no`. CR cascade unchanged (US-only / work-auth → reject).
+- Prefer general field names (`market`, `state`, distance from profile base) when touching shared code.
+- Ingestion loads CR + every `us_*.yaml` via `load_ingestion_profiles()`; Enricher picks market + hub + `state` per job.
+- Lakebase: SP can DML; **ALTER TABLE jobs** requires table owner. Use `make migrate-lakebase-owner` after `databricks auth login --profile Jobs`.
+
+## Do not
+
+- Hardcode a single-state-only permanent design into `eligibility.py` / `geo.py` (use gazetteer / `us_*.yaml`).
+- Create market codes like `US_FL` — keep `market=US` + `state=FL`.
+- Mix CR and US accept/reject phrases in a single profile.
+- Auto-reject US jobs solely for work-authorization wording when expanding US market.
+- Stamp Alembic on Lakebase without confirming `jobs.market` / `jobs.state` exist.
