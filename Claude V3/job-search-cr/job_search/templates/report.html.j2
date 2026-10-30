@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Búsqueda de empleo · Reporte</title>
+<style>
+  :root { color-scheme: light; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; margin: 2rem auto;
+         max-width: 1180px; color: #1c2733; padding: 0 1rem; }
+  h1 { font-size: 1.5rem; } h2 { font-size: 1.15rem; margin-top: 2.2rem;
+       border-bottom: 2px solid #e3e8ee; padding-bottom: .3rem; }
+  .cards { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1rem 0; }
+  .card { background: #f4f7fa; border-radius: 10px; padding: .8rem 1.1rem; min-width: 130px; }
+  .card b { display: block; font-size: 1.4rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .85rem; margin-top: .6rem; }
+  th, td { border-bottom: 1px solid #e3e8ee; padding: .45rem .5rem; text-align: left;
+           vertical-align: top; }
+  th { background: #f4f7fa; position: sticky; top: 0; }
+  tr:hover td { background: #fafcff; }
+  .score { font-weight: 700; }
+  .tag { background: #e8f0fe; border-radius: 6px; padding: .1rem .4rem; font-size: .75rem; }
+  a { color: #0b5cad; text-decoration: none; } a:hover { text-decoration: underline; }
+  .muted { color: #6b7885; font-size: .8rem; }
+  code { background: #f4f7fa; padding: .1rem .3rem; border-radius: 4px; }
+</style>
+</head>
+<body>
+<h1>Reporte de oportunidades laborales</h1>
+<p class="muted">Base: {{ base_name }} · Ejecución: {{ summary.run_started }} ·
+Generado: {{ summary.generated_at }}</p>
+
+<h2>Resumen ejecutivo</h2>
+<div class="cards">
+  <div class="card"><b>{{ summary.active }}</b>Vacantes activas</div>
+  <div class="card"><b>{{ summary.high_priority }}</b>Score ≥ 75</div>
+  <div class="card"><b>{{ summary.remote_cr }}</b>Remotas elegibles CR</div>
+  <div class="card"><b>{{ summary.near }}</b>Cerca de Tres Ríos</div>
+  <div class="card"><b>{{ summary.review }}</b>Requieren revisión</div>
+  <div class="card"><b>{{ summary.new_count }}</b>Nuevas esta ejecución</div>
+  <div class="card"><b>{{ summary.expired_this_run }}</b>Expiradas esta ejecución</div>
+</div>
+
+<h2>Mejores 20 oportunidades</h2>
+<table>
+<tr><th>Score</th><th>Puesto</th><th>Empresa</th><th>Ubicación</th><th>Modalidad</th>
+<th>Elegible CR</th><th>Publicada</th><th>Aplicar</th></tr>
+{% for j in top20 %}
+<tr>
+  <td class="score">{{ j.match_score }}</td>
+  <td>{{ j.title }}<br><span class="muted">{{ j.seniority or "" }}</span></td>
+  <td>{{ j.employer_name }}</td>
+  <td>{{ j.location_text or "no publicado" }}
+      {% if j.estimated_commute_category %}<br><span class="tag">{{ j.estimated_commute_category }}</span>{% endif %}</td>
+  <td>{{ j.workplace_type }}{% if j.remote_region %}<br><span class="muted">{{ j.remote_region }}</span>{% endif %}</td>
+  <td>{{ j.costa_rica_eligible }}</td>
+  <td>{{ j.posted_date or "no publicado" }}</td>
+  <td><a href="{{ j.application_url }}" target="_blank" rel="noopener">Aplicar →</a></td>
+</tr>
+{% else %}
+<tr><td colspan="8" class="muted">Sin resultados todavía. Ejecuta <code>python -m job_search run</code>.</td></tr>
+{% endfor %}
+</table>
+
+<h2>Vacantes por ubicación (categoría de traslado)</h2>
+<table>
+<tr><th>Categoría</th><th>Vacantes</th><th>Score promedio</th></tr>
+{% for r in by_location %}
+<tr><td>{{ r.estimated_commute_category or "sin datos" }}</td><td>{{ r.vacantes }}</td>
+<td>{{ r.score_promedio }}</td></tr>
+{% endfor %}
+</table>
+
+<h2>Empresas remotas con vacantes activas</h2>
+<table>
+<tr><th>Empresa</th><th>Vacantes</th><th>Mejor score</th></tr>
+{% for r in remote_companies %}
+<tr><td>{{ r.employer_name }}</td><td>{{ r.vacantes }}</td><td>{{ r.mejor_score }}</td></tr>
+{% else %}
+<tr><td colspan="3" class="muted">Sin vacantes remotas activas.</td></tr>
+{% endfor %}
+</table>
+
+<h2>Recruiters y talent networks</h2>
+<table>
+<tr><th>Score</th><th>Puesto</th><th>Recruiter</th><th>Ubicación</th><th>Enlace</th></tr>
+{% for j in recruiters %}
+<tr><td class="score">{{ j.match_score }}</td><td>{{ j.title }}</td>
+<td>{{ j.recruiter_company or j.source }}</td><td>{{ j.location_text or "—" }}</td>
+<td><a href="{{ j.application_url }}" target="_blank" rel="noopener">Abrir →</a></td></tr>
+{% else %}
+<tr><td colspan="5" class="muted">Sin publicaciones de recruiters en esta ejecución.</td></tr>
+{% endfor %}
+</table>
+
+<h2>Nuevas desde la última ejecución</h2>
+<table>
+<tr><th>Score</th><th>Puesto</th><th>Empresa</th><th>Fuente</th><th>Enlace</th></tr>
+{% for j in new_rows %}
+<tr><td class="score">{{ j.match_score }}</td><td>{{ j.title }}</td>
+<td>{{ j.employer_name }}</td><td>{{ j.source }}</td>
+<td><a href="{{ j.application_url }}" target="_blank" rel="noopener">Aplicar →</a></td></tr>
+{% else %}
+<tr><td colspan="5" class="muted">Sin novedades.</td></tr>
+{% endfor %}
+</table>
+
+<h2>Eliminadas o expiradas</h2>
+<table>
+<tr><th>Puesto</th><th>Empresa</th><th>Última vez vista</th><th>Motivo</th></tr>
+{% for j in removed %}
+<tr><td>{{ j.title }}</td><td>{{ j.employer_name }}</td><td>{{ j.last_seen }}</td>
+<td class="muted">{{ j.rejection_reason or "expirada" }}</td></tr>
+{% else %}
+<tr><td colspan="4" class="muted">Ninguna registrada.</td></tr>
+{% endfor %}
+</table>
+
+<h2>Búsquedas Boolean para LinkedIn (abrir manualmente)</h2>
+<table>
+<tr><th>Categoría</th><th>Consulta</th><th></th></tr>
+{% for s in linkedin %}
+<tr><td>{{ s.label }}</td><td><code>{{ s.query }}</code></td>
+<td><a href="{{ s.url }}" target="_blank" rel="noopener">Abrir en LinkedIn →</a></td></tr>
+{% endfor %}
+</table>
+<p class="muted">Nota: esta herramienta no extrae datos de LinkedIn ni automatiza acciones
+en esa plataforma; solo genera URLs de búsqueda para revisión manual.</p>
+
+</body>
+</html>

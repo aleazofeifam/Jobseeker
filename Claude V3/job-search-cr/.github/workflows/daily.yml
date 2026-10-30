@@ -1,0 +1,43 @@
+name: job-search-daily
+on:
+  schedule:
+    - cron: "0 12 * * *"   # 12:00 UTC = 06:00 Costa Rica
+  workflow_dispatch: {}
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Instalar
+        run: pip install .
+      - name: Restaurar base de datos previa
+        uses: actions/cache@v4
+        with:
+          path: data/jobs.sqlite
+          key: jobs-sqlite-${{ github.run_id }}
+          restore-keys: jobs-sqlite-
+      - name: Ejecutar búsqueda
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          ALERT_EMAIL_FROM: ${{ secrets.ALERT_EMAIL_FROM }}
+          ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
+        run: python -m job_search run --max-pages 3
+      - name: Publicar resultados como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: job-search-results
+          path: |
+            data/*.csv
+            data/report.html
+          retention-days: 14

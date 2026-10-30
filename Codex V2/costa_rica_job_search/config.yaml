@@ -1,0 +1,740 @@
+http:
+  timeout_seconds: 25
+  connect_timeout_seconds: 10
+  retries: 3
+  backoff_base_seconds: 1
+  concurrency: 8
+  user_agent: 'CostaRicaJobSearch/1.0 (+personal local job monitoring; contact: set JOB_SEARCH_CONTACT in .env)'
+  respect_robots_txt: true
+geocoding:
+  enabled: false
+  provider: nominatim
+  google_api_key_env: GOOGLE_MAPS_API_KEY
+  nominatim_user_agent: costa-rica-job-search-local
+  cache_file: data/geocode_cache.json
+verification:
+  enabled: true
+  max_jobs_per_source: 60
+  require_apply_indicator: true
+  consecutive_misses_to_expire: 2
+alerts:
+  enabled: false
+  min_score: 75
+  email_enabled: false
+  slack_enabled: false
+  telegram_enabled: false
+  priority_employers:
+  - Microsoft
+  - Amazon
+  - AWS
+  - Snowflake
+  - Cisco
+  - Databricks
+  - SentinelOne
+  - Workday
+  - Cohesity
+  - ElevenLabs
+  - GitLab
+  - Grafana Labs
+paths:
+  database: output/jobs.sqlite
+  output_dir: output
+  report_file: output/report.html
+scoring:
+  role_weight: 30
+  industry_weight: 20
+  seniority_weight: 15
+  location_weight: 15
+  transferability_weight: 10
+  freshness_weight: 10
+  high_priority_threshold: 75
+search:
+  positive_role_keywords:
+  - enterprise sales
+  - strategic sales
+  - strategic account
+  - account executive
+  - account director
+  - sales director
+  - sales manager
+  - regional sales
+  - country manager
+  - head of sales
+  - customer success
+  - customer experience
+  - customer service director
+  - support director
+  - account management
+  - partner sales
+  - channel sales
+  - alliances
+  - business development
+  - commercial director
+  - revenue operations
+  - sales operations
+  - renewals
+  - client success
+  - client services
+  - professional services sales
+  - go-to-market
+  - GTM
+  - solutions sales
+  - cloud sales
+  - data sales
+  - AI sales
+  - gerente de ventas
+  - director comercial
+  - gerente regional
+  - gerente de servicio al cliente
+  - director de experiencia del cliente
+  - gerente de cuentas
+  - gerente de éxito del cliente
+  technology_keywords:
+  - cloud
+  - SaaS
+  - enterprise software
+  - data platform
+  - analytics
+  - artificial intelligence
+  - generative AI
+  - cybersecurity
+  - observability
+  - DevOps
+  - database
+  - data warehouse
+  - data lakehouse
+  - CRM
+  - ERP
+  - fintech
+  - digital transformation
+  - customer experience technology
+  - Microsoft Azure
+  - Databricks
+  - lakehouse
+  - Spark
+  - Snowflake
+  - AWS
+  - Google Cloud
+  - Salesforce
+  - Oracle
+  - SAP
+  - ServiceNow
+  priority_1_locations:
+  - Tres Ríos
+  - La Unión
+  - Curridabat
+  - San Pedro
+  - Montes de Oca
+  - Cartago
+  - Zona Franca La Lima
+  - Calle Blancos
+  - Goicoechea
+  - Moravia
+  priority_2_locations:
+  - San José
+  - Sabana
+  - Rohrmoser
+  - Escazú
+  - Santa Ana
+  - Costa Rica híbrido
+  - Costa Rica remoto
+  - Offsite Costa Rica
+  priority_3_locations:
+  - Heredia
+  - Belén
+  - Barreal
+  - San Francisco de Heredia
+  - America Free Zone
+  - La Aurora
+  - Lagunilla
+  accepted_remote_regions:
+  - Costa Rica
+  - Remote Costa Rica
+  - LATAM
+  - Latin America
+  - Spanish LATAM
+  - Americas
+  - Central America
+  - Worldwide
+  - Global remote
+  - International remote
+  - Remote with GMT-6 overlap
+  - Remote with EST
+  - Remote with CST
+  - US business hours
+  rejected_location_phrases:
+  - US only
+  - United States only
+  - Must reside in the United States
+  - US work authorization required
+  - Canada only
+  - Europe only
+  - EMEA only
+  - Mexico only
+  - Brazil only
+  - Colombia only
+  - Argentina only
+  - Chile only
+  sources:
+  - name: amazon
+    employer_name: Amazon / AWS
+    url: https://www.amazon.jobs/en/locations/costa-rica
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: microsoft
+    employer_name: Microsoft
+    url: https://jobs.careers.microsoft.com/global/en/search?q=&lc=Costa%20Rica
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: snowflake
+    employer_name: Snowflake
+    url: https://careers.snowflake.com/us/en/search-results
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: cisco
+    employer_name: Cisco
+    url: https://jobs.cisco.com/jobs/SearchJobs/?21178=%5B169482%5D&21178_format=6020&listFilterMode=1
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: oracle
+    employer_name: Oracle
+    url: https://careers.oracle.com/jobs/
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: sap
+    employer_name: SAP
+    url: https://jobs.sap.com/
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: databricks
+    employer_name: Databricks
+    url: https://www.databricks.com/company/careers/open-positions
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: ibm
+    employer_name: IBM
+    url: https://www.ibm.com/careers/search
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: redhat
+    employer_name: Red Hat
+    url: https://redhat.wd5.myworkdayjobs.com/jobs
+    source_type: employer
+    ats: workday
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: hpe
+    employer_name: HPE
+    url: https://careers.hpe.com/us/en/search-results
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: cohesity
+    employer_name: Cohesity
+    url: https://careers.cohesity.com/
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: sentinelone
+    employer_name: SentinelOne
+    url: https://www.sentinelone.com/jobs/
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: workday
+    employer_name: Workday
+    url: https://workday.wd5.myworkdayjobs.com/Workday
+    source_type: employer
+    ats: workday
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: equifax
+    employer_name: Equifax
+    url: https://careers.equifax.com/en/jobs/
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: experian
+    employer_name: Experian
+    url: https://jobs.experian.com/
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: accenture
+    employer_name: Accenture
+    url: https://www.accenture.com/cr-en/careers/jobsearch
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: gft
+    employer_name: GFT
+    url: https://www.gft.com/int/en/career
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: hcltech
+    employer_name: HCLTech
+    url: https://www.hcltech.com/careers
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: dxc
+    employer_name: DXC Technology
+    url: https://careers.dxc.com/global/en/search-results
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: kyndryl
+    employer_name: Kyndryl
+    url: https://www.kyndryl.com/us/en/careers/search-jobs
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: nttdata
+    employer_name: NTT DATA
+    url: https://careers.nttdata.com/
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: foundever
+    employer_name: Foundever
+    url: https://jobs.foundever.com/
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: concentrix
+    employer_name: Concentrix
+    url: https://jobs.concentrix.com/global/en/search-results
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: boston_scientific
+    employer_name: Boston Scientific
+    url: https://jobs.bostonscientific.com/
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: aligntech
+    employer_name: Align Technology
+    url: https://jobs.aligntech.com/
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: edwards
+    employer_name: Edwards Lifesciences
+    url: https://www.edwards.com/careers
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: coloplast
+    employer_name: Coloplast
+    url: https://careers.coloplast.com/
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: zollner
+    employer_name: Zollner Elektronik
+    url: https://www.zollner-electronics.com/en/career/
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: heraeus
+    employer_name: Heraeus
+    url: https://jobs.heraeus.com/
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: penumbra
+    employer_name: Penumbra
+    url: https://www.penumbrainc.com/careers/
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: smith_nephew
+    employer_name: Smith+Nephew
+    url: https://www.smith-nephew.com/en/careers
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: moodys
+    employer_name: Moody’s
+    url: https://careers.moodys.com/
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: fiserv
+    employer_name: Fiserv
+    url: https://www.careers.fiserv.com/
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: western_union
+    employer_name: Western Union
+    url: https://careers.westernunion.com/
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: tradestation
+    employer_name: TradeStation
+    url: https://careers.tradestation.com/
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: smarsh
+    employer_name: Smarsh
+    url: https://www.smarsh.com/careers
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: intel
+    employer_name: Intel
+    url: https://jobs.intel.com/en/search-jobs/Costa%20Rica/599/2/3624060/10/9/50/2
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: elevenlabs
+    employer_name: ElevenLabs
+    url: https://elevenlabs.io/careers
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: gitlab
+    employer_name: GitLab
+    url: https://about.gitlab.com/jobs/
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: automattic
+    employer_name: Automattic
+    url: https://automattic.com/work-with-us/
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: canonical
+    employer_name: Canonical
+    url: https://canonical.com/careers
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: grafana
+    employer_name: Grafana Labs
+    url: https://grafana.com/about/careers/open-positions/
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: zapier
+    employer_name: Zapier
+    url: https://zapier.com/jobs
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: deel
+    employer_name: Deel
+    url: https://www.deel.com/careers/
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: remote_com
+    employer_name: Remote
+    url: https://remote.com/openings
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: oyster
+    employer_name: Oyster HR
+    url: https://www.oysterhr.com/careers
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: docker
+    employer_name: Docker
+    url: https://www.docker.com/careers/
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: elastic
+    employer_name: Elastic
+    url: https://jobs.elastic.co/
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: cloudflare
+    employer_name: Cloudflare
+    url: https://www.cloudflare.com/careers/jobs/
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: hubspot
+    employer_name: HubSpot
+    url: https://www.hubspot.com/careers/jobs
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: twilio
+    employer_name: Twilio
+    url: https://www.twilio.com/en-us/company/jobs
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: atlassian
+    employer_name: Atlassian
+    url: https://www.atlassian.com/company/careers/all-jobs
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: doit
+    employer_name: DoiT
+    url: https://careers.doit.com/
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: aiven
+    employer_name: Aiven
+    url: https://aiven.io/careers
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: confluent
+    employer_name: Confluent
+    url: https://careers.confluent.io/
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: mongodb
+    employer_name: MongoDB
+    url: https://www.mongodb.com/company/careers/jobs
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: redis
+    employer_name: Redis
+    url: https://redis.io/careers/
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: dbt_labs
+    employer_name: dbt Labs
+    url: https://www.getdbt.com/careers
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: snyk
+    employer_name: Snyk
+    url: https://snyk.io/careers/
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: datadog
+    employer_name: Datadog
+    url: https://careers.datadoghq.com/
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: collibra
+    employer_name: Collibra
+    url: https://www.collibra.com/company/careers
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: fivetran
+    employer_name: Fivetran
+    url: https://www.fivetran.com/careers
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: airbyte
+    employer_name: Airbyte
+    url: https://airbyte.com/company/careers
+    source_type: employer
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.4
+  - name: near
+    employer_name: Near
+    url: https://www.hirewithnear.com/find-a-job
+    source_type: recruiter
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.3
+  - name: hirelatam
+    employer_name: HireLATAM
+    url: https://hirelatam.com/jobs
+    source_type: recruiter
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.3
+  - name: somewhere
+    employer_name: Somewhere
+    url: https://jobs.somewhere.com/
+    source_type: recruiter
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.3
+  - name: crossover
+    employer_name: Crossover
+    url: https://www.crossover.com/jobs
+    source_type: recruiter
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.3
+  - name: bairesdev
+    employer_name: BairesDev
+    url: https://jobs.bairesdev.com/
+    source_type: recruiter
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.3
+  - name: andela
+    employer_name: Andela
+    url: https://www.andela.com/for-talent
+    source_type: talent_network
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.3
+  - name: turing
+    employer_name: Turing
+    url: https://www.turing.com/jobs
+    source_type: talent_network
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.3
+  - name: revelo
+    employer_name: Revelo
+    url: https://careers.revelo.com/
+    source_type: talent_network
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.3
+  - name: tecla
+    employer_name: TECLA
+    url: https://www.tecla.io/
+    source_type: talent_network
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.3
+  - name: terminal
+    employer_name: Terminal
+    url: https://www.terminal.io/talent
+    source_type: talent_network
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.3
+  - name: toptal
+    employer_name: Toptal
+    url: https://www.toptal.com/talent/apply
+    source_type: talent_network
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.3
+  - name: braintrust
+    employer_name: Braintrust
+    url: https://www.usebraintrust.com/talent
+    source_type: talent_network
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.3
+  - name: wellfound
+    employer_name: Wellfound
+    url: https://wellfound.com/jobs
+    source_type: job_board
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.25
+  - name: himalayas
+    employer_name: Himalayas
+    url: https://himalayas.app/jobs
+    source_type: job_board
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.25
+  - name: weworkremotely
+    employer_name: We Work Remotely
+    url: https://weworkremotely.com/remote-jobs.rss
+    source_type: job_board
+    ats: rss
+    enabled: true
+    rate_limit_per_second: 0.25
+    api_url: https://weworkremotely.com/remote-jobs.rss
+  - name: remoteok
+    employer_name: Remote OK
+    url: https://remoteok.com/
+    source_type: job_board
+    ats: remoteok
+    enabled: true
+    rate_limit_per_second: 0.25
+    api_url: https://remoteok.com/api
+  - name: jobgether
+    employer_name: Jobgether
+    url: https://jobgether.com/
+    source_type: job_board
+    ats: auto
+    enabled: true
+    rate_limit_per_second: 0.25

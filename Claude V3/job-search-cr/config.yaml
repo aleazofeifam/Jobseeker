@@ -1,0 +1,740 @@
+# ══════════════════════════════════════════════════════════════════════
+# job-search-cr · configuración principal
+# Estado de cada fuente:
+#   ✅ estructurado  → API/JSON/RSS pública, habilitada por defecto
+#   🧪 experimental  → endpoint no oficial; puede cambiar sin aviso
+#   🔧 requiere configuración → completar params y habilitar (test-source)
+#   🔗 manual        → sin API pública o con anti-bot/registro; solo enlaces
+# Verifica cualquier token con: python -m job_search test-source NOMBRE
+# ══════════════════════════════════════════════════════════════════════
+
+data_dir: data
+db_filename: jobs.sqlite
+
+keywords:
+  titles:
+    - Enterprise Account Executive
+    - Strategic Account Executive
+    - Named Account Executive
+    - Senior Account Executive
+    - Account Executive
+    - Account Director
+    - Sales Director
+    - Director of Sales
+    - Regional Sales Manager
+    - Regional Sales Director
+    - Country Manager
+    - Territory Manager
+    - Head of Sales
+    - Commercial Director
+    - Business Development Director
+    - Sales Manager
+    - Customer Success Director
+    - Director of Customer Success
+    - Head of Customer Success
+    - Customer Success Manager
+    - Senior Customer Success Manager
+    - Customer Experience Director
+    - Account Manager
+    - Strategic Account Manager
+    - Enterprise Sales
+    - Partner Sales Manager
+    - Channel Sales Manager
+    - Solutions Sales
+    - Gerente Comercial
+    - Director Comercial
+    - Gerente de Ventas
+    - Director de Ventas
+    - Ejecutivo de Cuentas
+    - Gerente de País
+    - Éxito del Cliente
+  industries:
+    - cloud
+    - saas
+    - data platform
+    - analytics
+    - artificial intelligence
+    - cybersecurity
+    - fintech
+    - devops
+
+# Pesos de scoring (0–100). Ajustables; los que omitas usan el valor por defecto.
+scoring:
+  role_max: 30
+  industry_max: 20
+  seniority_max: 15
+  location_max: 15
+  transfer_max: 10
+  freshness_max: 10
+  bonus:
+    azure: 8
+    databricks_ecosystem: 8
+    other_platforms: 6
+    team_management: 5
+    latam_scope: 5
+    enterprise_accounts: 4
+    retention_expansion: 3
+  penalty:
+    entry_level: -25
+    coding_heavy: -20
+    manufacturing: -20
+    location_incompatible: -30
+    not_verifiable: -15
+    stale_45d: -10
+
+alerts:
+  enabled: false          # activar tras configurar credenciales en .env
+  channels: []            # email | slack | telegram
+  min_score: 75
+  priority_companies:
+    - Microsoft
+    - Amazon
+    - AWS
+    - Snowflake
+    - Cisco
+    - Databricks
+    - SentinelOne
+    - Workday
+    - Cohesity
+    - ElevenLabs
+    - GitLab
+    - Grafana Labs
+  recruiter_roles:
+    - sales manager
+    - account executive
+    - account director
+    - customer success director
+
+verify:
+  enabled: true
+  max_checks_per_run: 60   # verifica vigencia solo de las N mejores por score
+
+http:
+  timeout_seconds: 25
+  max_retries: 3
+  backoff_base_seconds: 1.5
+  min_interval_per_host_seconds: 1.5
+  respect_robots: true
+
+geo:
+  base_name: "Tres Ríos, La Unión, Cartago, Costa Rica"
+  base_lat: 9.9061
+  base_lon: -83.9869
+  use_nominatim: false     # true para geocodificar ubicaciones CR fuera del diccionario GAM
+
+sources:
+  # ─── EMPRESAS CON PRESENCIA EN COSTA RICA ───────────────────────────
+  - name: microsoft            # ✅ estructurado (API pública de búsqueda)
+    connector: microsoft
+    source_type: employer
+    employer: Microsoft
+    url: https://jobs.careers.microsoft.com/global/en/search?lc=Costa%20Rica
+    params:
+      locations: ["Costa Rica"]
+      queries: ["", "account executive", "customer success", "sales"]
+
+  - name: amazon               # ✅ estructurado (search.json filtrado a CRI)
+    connector: amazon
+    source_type: employer
+    employer: Amazon
+    url: https://www.amazon.jobs/en/search?country%5B%5D=CRI
+    params:
+      country: CRI
+      queries: ["", "account", "sales", "customer success"]
+
+  - name: databricks           # ✅ estructurado (Greenhouse)
+    connector: greenhouse
+    source_type: employer
+    employer: Databricks
+    url: https://www.databricks.com/company/careers
+    params: { board: databricks }
+
+  - name: redhat               # 🧪 experimental (Workday CXS no oficial)
+    connector: workday
+    source_type: employer
+    employer: Red Hat
+    url: https://redhat.wd5.myworkdayjobs.com/jobs
+    params:
+      host: redhat.wd5.myworkdayjobs.com
+      tenant: redhat
+      site: jobs
+      queries: ["account executive", "sales", "customer success", "Costa Rica"]
+
+  - name: workday_inc          # 🧪 experimental (Workday CXS; verificar site)
+    connector: workday
+    source_type: employer
+    employer: Workday
+    url: https://workday.wd5.myworkdayjobs.com/Workday
+    params:
+      host: workday.wd5.myworkdayjobs.com
+      tenant: workday
+      site: Workday
+      queries: ["account executive", "sales", "customer success", "Costa Rica"]
+
+  - name: hpe                  # 🔧 requiere configuración (confirmar site Workday)
+    connector: workday
+    source_type: employer
+    employer: Hewlett Packard Enterprise
+    enabled: false
+    url: https://careers.hpe.com
+    notes: "Probable hpe.wd5.myworkdayjobs.com; confirmar tenant/site y habilitar."
+    params:
+      host: hpe.wd5.myworkdayjobs.com
+      tenant: hpe
+      site: Jobsathpe
+      queries: ["sales", "account executive", "Costa Rica"]
+
+  - name: moodys               # 🔧 requiere configuración (portal Workday/Phenom)
+    connector: workday
+    source_type: employer
+    employer: Moody's
+    enabled: false
+    url: https://careers.moodys.com
+    notes: "Identificar host Workday real (p. ej. moodys.wdX.myworkdayjobs.com) y habilitar."
+    params: { host: "", tenant: "", site: "", queries: ["sales", "Costa Rica"] }
+
+  - name: fiserv               # 🔧 requiere configuración
+    connector: workday
+    source_type: employer
+    employer: Fiserv
+    enabled: false
+    url: https://careers.fiserv.com
+    notes: "Confirmar host/tenant/site de Workday y habilitar."
+    params: { host: "", tenant: "", site: "", queries: ["sales", "Costa Rica"] }
+
+  - name: westernunion         # 🔧 requiere configuración
+    connector: workday
+    source_type: employer
+    employer: Western Union
+    enabled: false
+    url: https://careers.westernunion.com
+    notes: "Confirmar host/tenant/site de Workday y habilitar."
+    params: { host: "", tenant: "", site: "", queries: ["sales", "Costa Rica"] }
+
+  - name: equifax              # 🔧 requiere configuración
+    connector: workday
+    source_type: employer
+    employer: Equifax
+    enabled: false
+    url: https://careers.equifax.com
+    notes: "Confirmar host/tenant/site de Workday y habilitar."
+    params: { host: "", tenant: "", site: "", queries: ["sales", "Costa Rica"] }
+
+  - name: bostonscientific     # 🔧 requiere configuración
+    connector: workday
+    source_type: employer
+    employer: Boston Scientific
+    enabled: false
+    url: https://careers.bostonscientific.com
+    notes: "Confirmar host/tenant/site de Workday. Ojo: mayoría de roles son de planta."
+    params: { host: "", tenant: "", site: "", queries: ["commercial", "sales"] }
+
+  - name: concentrix           # 🔧 requiere configuración
+    connector: workday
+    source_type: employer
+    employer: Concentrix
+    enabled: false
+    url: https://careers.concentrix.com
+    notes: "Confirmar portal (Workday u otro) y habilitar."
+    params: { host: "", tenant: "", site: "", queries: ["sales manager", "director"] }
+
+  - name: foundever            # 🔧 requiere configuración (sonda automática de ATS)
+    connector: auto
+    source_type: employer
+    employer: Foundever
+    enabled: false
+    url: https://jobs.foundever.com
+    notes: "La sonda prueba Greenhouse/Lever/Ashby/SmartRecruiters con estos slugs."
+    params: { slug_candidates: [foundever, sitel, sitelgroup] }
+
+  - name: sentinelone          # 🔧 requiere configuración (sonda automática)
+    connector: auto
+    source_type: employer
+    employer: SentinelOne
+    enabled: false
+    url: https://www.sentinelone.com/careers/
+    notes: "Empresa prioritaria para alertas. Ejecutar test-source para resolver ATS."
+    params: { slug_candidates: [sentinelone, sentinellabs] }
+
+  - name: cohesity             # 🔧 requiere configuración (sonda automática)
+    connector: auto
+    source_type: employer
+    employer: Cohesity
+    enabled: false
+    url: https://www.cohesity.com/company/careers/
+    notes: "Empresa prioritaria para alertas. Ejecutar test-source para resolver ATS."
+    params: { slug_candidates: [cohesity] }
+
+  - name: intel                # 🔗 manual (portal Eightfold sin API pública)
+    connector: manual_link
+    source_type: employer
+    employer: Intel
+    params:
+      links:
+        - label: "Intel Costa Rica · ventas y cuentas (revisión manual)"
+          url: "https://jobs.intel.com/en/search-jobs/Costa%20Rica"
+
+  - name: cisco                # 🔗 manual (portal propio)
+    connector: manual_link
+    source_type: employer
+    employer: Cisco
+    params:
+      links:
+        - label: "Cisco · roles comerciales en Costa Rica (revisión manual)"
+          url: "https://jobs.cisco.com/jobs/SearchJobs/?21178=%5B187%5D&21178_format=6020&listFilterMode=1"
+
+  - name: oracle               # 🔗 manual (Oracle Cloud Recruiting)
+    connector: manual_link
+    source_type: employer
+    employer: Oracle
+    params:
+      links:
+        - label: "Oracle · vacantes en Costa Rica (revisión manual)"
+          url: "https://careers.oracle.com/jobs/#en/sites/jobsearch/requisitions?location=Costa+Rica"
+
+  - name: sap                  # 🔗 manual (SuccessFactors)
+    connector: manual_link
+    source_type: employer
+    employer: SAP
+    params:
+      links:
+        - label: "SAP · vacantes en Costa Rica (revisión manual)"
+          url: "https://jobs.sap.com/search/?q=&locationsearch=Costa+Rica"
+
+  - name: ibm                  # 🔗 manual (portal propio)
+    connector: manual_link
+    source_type: employer
+    employer: IBM
+    params:
+      links:
+        - label: "IBM · vacantes en Costa Rica (revisión manual)"
+          url: "https://www.ibm.com/careers/search?field_keyword_05[0]=Costa%20Rica"
+
+  - name: accenture            # 🔗 manual (portal propio)
+    connector: manual_link
+    source_type: employer
+    employer: Accenture
+    params:
+      links:
+        - label: "Accenture Costa Rica · roles comerciales (revisión manual)"
+          url: "https://www.accenture.com/cr-en/careers/jobsearch?jk=sales&sb=1"
+
+  - name: experian             # 🔗 manual
+    connector: manual_link
+    source_type: employer
+    employer: Experian
+    params:
+      links:
+        - label: "Experian · vacantes en Costa Rica (revisión manual)"
+          url: "https://www.experian.com/careers/"
+
+  - name: snowflake            # 🔗 manual (portal propio; empresa prioritaria)
+    connector: manual_link
+    source_type: employer
+    employer: Snowflake
+    params:
+      links:
+        - label: "Snowflake · Sales/AE LATAM (revisión manual)"
+          url: "https://careers.snowflake.com/us/en/search-results?keywords=account%20executive"
+
+  # ─── EMPRESAS REMOTAS (remote-first / EOR) ──────────────────────────
+  - name: elevenlabs           # ✅ estructurado (Ashby)
+    connector: ashby
+    source_type: employer
+    employer: ElevenLabs
+    remote_source: true
+    url: https://elevenlabs.io/careers
+    params: { board: elevenlabs }
+
+  - name: gitlab               # ✅ estructurado (Greenhouse)
+    connector: greenhouse
+    source_type: employer
+    employer: GitLab
+    remote_source: true
+    url: https://about.gitlab.com/jobs/
+    params: { board: gitlab }
+
+  - name: grafana              # ✅ estructurado (Greenhouse)
+    connector: greenhouse
+    source_type: employer
+    employer: Grafana Labs
+    remote_source: true
+    url: https://grafana.com/about/careers/
+    params: { board: grafanalabs }
+
+  - name: zapier               # ✅ estructurado (Greenhouse)
+    connector: greenhouse
+    source_type: employer
+    employer: Zapier
+    remote_source: true
+    url: https://zapier.com/jobs
+    params: { board: zapier }
+
+  - name: canonical            # ✅ estructurado (Greenhouse)
+    connector: greenhouse
+    source_type: employer
+    employer: Canonical
+    remote_source: true
+    url: https://canonical.com/careers
+    params: { board: canonical }
+
+  - name: automattic           # 🔧 requiere configuración (sonda automática)
+    connector: auto
+    source_type: employer
+    employer: Automattic
+    remote_source: true
+    enabled: false
+    url: https://automattic.com/work-with-us/
+    notes: "Probar slugs con test-source; históricamente Greenhouse."
+    params: { slug_candidates: [automattic, automatticcareers] }
+
+  - name: deel                 # 🧪 experimental (Ashby; verificar board)
+    connector: ashby
+    source_type: employer
+    employer: Deel
+    remote_source: true
+    url: https://www.deel.com/careers
+    params: { board: deel }
+
+  - name: remote_com           # 🧪 experimental (Greenhouse; verificar board)
+    connector: greenhouse
+    source_type: employer
+    employer: Remote.com
+    remote_source: true
+    url: https://remote.com/careers
+    params: { board: remotecom }
+
+  - name: oyster               # 🔧 requiere configuración (sonda automática)
+    connector: auto
+    source_type: employer
+    employer: Oyster HR
+    remote_source: true
+    enabled: false
+    url: https://www.oysterhr.com/careers
+    params: { slug_candidates: [oyster, oysterhr] }
+
+  - name: docker               # ✅ estructurado (Greenhouse)
+    connector: greenhouse
+    source_type: employer
+    employer: Docker
+    remote_source: true
+    url: https://www.docker.com/career-openings/
+    params: { board: docker }
+
+  - name: elastic              # ✅ estructurado (Greenhouse)
+    connector: greenhouse
+    source_type: employer
+    employer: Elastic
+    remote_source: true
+    url: https://www.elastic.co/careers/
+    params: { board: elastic }
+
+  - name: cloudflare           # ✅ estructurado (Greenhouse)
+    connector: greenhouse
+    source_type: employer
+    employer: Cloudflare
+    remote_source: true
+    url: https://www.cloudflare.com/careers/
+    params: { board: cloudflare }
+
+  - name: twilio               # ✅ estructurado (Greenhouse)
+    connector: greenhouse
+    source_type: employer
+    employer: Twilio
+    remote_source: true
+    url: https://www.twilio.com/company/jobs
+    params: { board: twilio }
+
+  - name: mongodb              # ✅ estructurado (Greenhouse)
+    connector: greenhouse
+    source_type: employer
+    employer: MongoDB
+    remote_source: true
+    url: https://www.mongodb.com/careers
+    params: { board: mongodb }
+
+  - name: snyk                 # ✅ estructurado (Greenhouse)
+    connector: greenhouse
+    source_type: employer
+    employer: Snyk
+    remote_source: true
+    url: https://snyk.io/careers/
+    params: { board: snyk }
+
+  - name: datadog              # 🧪 experimental (Greenhouse; verificar board)
+    connector: greenhouse
+    source_type: employer
+    employer: Datadog
+    remote_source: true
+    url: https://careers.datadoghq.com
+    params: { board: datadog }
+
+  - name: collibra             # ✅ estructurado (Greenhouse)
+    connector: greenhouse
+    source_type: employer
+    employer: Collibra
+    remote_source: true
+    url: https://www.collibra.com/company/careers
+    params: { board: collibra }
+
+  - name: fivetran             # ✅ estructurado (Greenhouse)
+    connector: greenhouse
+    source_type: employer
+    employer: Fivetran
+    remote_source: true
+    url: https://www.fivetran.com/careers
+    params: { board: fivetran }
+
+  - name: confluent            # 🧪 experimental (Greenhouse; verificar board)
+    connector: greenhouse
+    source_type: employer
+    employer: Confluent
+    remote_source: true
+    url: https://careers.confluent.io
+    params: { board: confluent }
+
+  - name: aiven                # ✅ estructurado (Greenhouse)
+    connector: greenhouse
+    source_type: employer
+    employer: Aiven
+    remote_source: true
+    url: https://aiven.io/careers
+    params: { board: aiven }
+
+  - name: redis                # 🔧 requiere configuración (sonda automática)
+    connector: auto
+    source_type: employer
+    employer: Redis
+    remote_source: true
+    enabled: false
+    url: https://redis.io/careers/
+    params: { slug_candidates: [redis, redislabs] }
+
+  - name: dbt_labs             # 🔧 requiere configuración (sonda automática)
+    connector: auto
+    source_type: employer
+    employer: dbt Labs
+    remote_source: true
+    enabled: false
+    url: https://www.getdbt.com/careers
+    params: { slug_candidates: [dbtlabsinc, dbtlabs, getdbt] }
+
+  - name: airbyte              # 🔧 requiere configuración (sonda automática)
+    connector: auto
+    source_type: employer
+    employer: Airbyte
+    remote_source: true
+    enabled: false
+    url: https://airbyte.com/company/careers
+    params: { slug_candidates: [airbyte] }
+
+  - name: doit                 # 🔧 requiere configuración (sonda automática)
+    connector: auto
+    source_type: employer
+    employer: DoiT International
+    remote_source: true
+    enabled: false
+    url: https://careers.doit.com
+    params: { slug_candidates: [doit, doitintl, doitinternational] }
+
+  - name: hubspot              # 🔗 manual (portal propio)
+    connector: manual_link
+    source_type: employer
+    employer: HubSpot
+    remote_source: true
+    params:
+      links:
+        - label: "HubSpot · remoto LATAM (revisión manual)"
+          url: "https://www.hubspot.com/careers/jobs?hub=sales&q=account%20executive"
+          workplace: remote
+
+  - name: atlassian            # 🔗 manual (portal propio)
+    connector: manual_link
+    source_type: employer
+    employer: Atlassian
+    remote_source: true
+    params:
+      links:
+        - label: "Atlassian · ventas remoto (revisión manual)"
+          url: "https://www.atlassian.com/company/careers/all-jobs?team=Sales&location=&search="
+          workplace: remote
+
+  # ─── RECRUITERS Y TALENT NETWORKS ───────────────────────────────────
+  - name: near                 # 🔗 manual (roles de clientes tras registro)
+    connector: manual_link
+    source_type: recruiter
+    employer: Near (hirewithnear)
+    remote_source: true
+    params:
+      links:
+        - label: "Near · Sales/AE remoto para LATAM (revisión manual)"
+          url: "https://www.hirewithnear.com/remote-jobs?query=account%20executive"
+          workplace: remote
+
+  - name: hirelatam            # 🔗 manual
+    connector: manual_link
+    source_type: recruiter
+    employer: HireLatam
+    remote_source: true
+    params:
+      links:
+        - label: "HireLatam · vacantes activas (revisión manual)"
+          url: "https://hirelatam.com/jobs/"
+          workplace: remote
+
+  - name: somewhere            # 🔗 manual
+    connector: manual_link
+    source_type: recruiter
+    employer: Somewhere
+    remote_source: true
+    params:
+      links:
+        - label: "Somewhere · roles LATAM (revisión manual)"
+          url: "https://www.somewhere.com/roles"
+          workplace: remote
+
+  - name: crossover            # 🔗 manual (evaluaciones tras registro)
+    connector: manual_link
+    source_type: talent_network
+    employer: Crossover
+    remote_source: true
+    params:
+      links:
+        - label: "Crossover · roles de ventas y CS (revisión manual)"
+          url: "https://www.crossover.com/jobs?search=sales"
+          workplace: remote
+
+  - name: bairesdev            # 🔗 manual
+    connector: manual_link
+    source_type: talent_network
+    employer: BairesDev
+    remote_source: true
+    params:
+      links:
+        - label: "BairesDev · Sales/Client Services (revisión manual)"
+          url: "https://applicants.bairesdev.com/jobs"
+          workplace: remote
+
+  - name: andela               # 🔗 manual
+    connector: manual_link
+    source_type: talent_network
+    employer: Andela
+    remote_source: true
+    params:
+      links:
+        - label: "Andela · red de talento (revisión manual)"
+          url: "https://www.andela.com/careers"
+          workplace: remote
+
+  - name: turing               # 🔗 manual
+    connector: manual_link
+    source_type: talent_network
+    employer: Turing
+    remote_source: true
+    params:
+      links:
+        - label: "Turing · roles remotos (revisión manual)"
+          url: "https://www.turing.com/jobs"
+          workplace: remote
+
+  - name: revelo               # 🔗 manual
+    connector: manual_link
+    source_type: talent_network
+    employer: Revelo
+    remote_source: true
+    params:
+      links:
+        - label: "Revelo · red LATAM (revisión manual)"
+          url: "https://www.revelo.com/candidates"
+          workplace: remote
+
+  - name: tecla                # 🔗 manual
+    connector: manual_link
+    source_type: talent_network
+    employer: Tecla
+    remote_source: true
+    params:
+      links:
+        - label: "Tecla · vacantes LATAM (revisión manual)"
+          url: "https://www.tecla.io/jobs"
+          workplace: remote
+
+  - name: terminal             # 🔗 manual
+    connector: manual_link
+    source_type: talent_network
+    employer: Terminal
+    remote_source: true
+    params:
+      links:
+        - label: "Terminal · roles remotos (revisión manual)"
+          url: "https://www.terminal.io/engineers/job-openings"
+          workplace: remote
+
+  - name: toptal               # 🔗 manual (red freelance tras evaluación)
+    connector: manual_link
+    source_type: talent_network
+    employer: Toptal
+    remote_source: true
+    params:
+      links:
+        - label: "Toptal · red freelance (revisión manual)"
+          url: "https://www.toptal.com/careers"
+          workplace: remote
+
+  - name: braintrust           # 🔗 manual
+    connector: manual_link
+    source_type: talent_network
+    employer: Braintrust
+    remote_source: true
+    params:
+      links:
+        - label: "Braintrust · roles abiertos (revisión manual)"
+          url: "https://app.usebraintrust.com/jobs/"
+          workplace: remote
+
+  # ─── JOB BOARDS REMOTOS ─────────────────────────────────────────────
+  - name: remoteok             # ✅ estructurado (API pública)
+    connector: remoteok
+    source_type: job_board
+    remote_source: true
+    url: https://remoteok.com
+    params:
+      title_keywords: [account, sales, customer success, revenue, partner]
+
+  - name: weworkremotely       # ✅ estructurado (RSS)
+    connector: weworkremotely
+    source_type: job_board
+    remote_source: true
+    url: https://weworkremotely.com
+    params:
+      feeds:
+        - https://weworkremotely.com/categories/remote-sales-and-marketing-jobs.rss
+        - https://weworkremotely.com/categories/remote-customer-support-jobs.rss
+
+  - name: himalayas            # 🧪 experimental (endpoint no oficial)
+    connector: himalayas
+    source_type: job_board
+    remote_source: true
+    url: https://himalayas.app
+    params:
+      title_keywords: [account, sales, customer success, revenue]
+
+  - name: wellfound            # 🔗 manual (anti-bot; no se elude)
+    connector: manual_link
+    source_type: job_board
+    remote_source: true
+    params:
+      links:
+        - label: "Wellfound · AE/Sales remoto (revisión manual)"
+          url: "https://wellfound.com/role/r/sales-manager"
+          workplace: remote
+
+  - name: jobgether            # 🔗 manual
+    connector: manual_link
+    source_type: job_board
+    remote_source: true
+    params:
+      links:
+        - label: "Jobgether · búsquedas LATAM (revisión manual)"
+          url: "https://jobgether.com/remote-jobs?searchValue=account%20executive"
+          workplace: remote
